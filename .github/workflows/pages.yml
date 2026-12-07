@@ -2,7 +2,7 @@ name: Build and deploy
 
 on:
   push:
-    branches: [src]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
