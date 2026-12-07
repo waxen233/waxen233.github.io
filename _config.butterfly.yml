@@ -277,6 +277,10 @@ footer:
       <span class="ft-sep">·</span>
       <span>Halo 2.27.4 &amp; Hexo 8.1.2</span>
       <span class="ft-sep">·</span>
+      <span><a href="/atom.xml">RSS</a></span>
+      <span class="ft-sep">·</span>
+      <span><a href="/sitemap.xml">站点地图</a></span>
+      <span class="ft-sep">·</span>
       <span><a href="/privacy/">隐私政策</a></span>
     </div>
 
@@ -1110,7 +1114,7 @@ inject:
     - '<div id="site-player" aria-hidden="true"></div>'
     - '<script src="/js/swup.umd.js?v=1" defer></script>'
     - '<script src="/js/swup-preload.umd.js?v=1" defer></script>'
-    - '<script src="/js/swup-init.js?v=14" defer></script>'
+    - '<script src="/js/swup-init.js?v=16" defer></script>'
     - '<script src="/js/player.js?v=9" defer></script>'
     - '<script src="/widgets/widgets.js?v=12"></script>'
     - '<script src="/js/nav-darkmode.js?v=4"></script>'

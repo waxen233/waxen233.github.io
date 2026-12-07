@@ -121,6 +121,22 @@
     asideKeep = []
   }
 
+
+  /* swup 换页后评论容器是新的，主题的 twikoo.init 只在整页加载时跑过一次，这里补一次 */
+  function reloadTwikoo() {
+    var wrap = document.getElementById('twikoo-wrap')
+    if (!wrap || !window.twikoo || typeof window.twikoo.init !== 'function') return
+    if (wrap.querySelector('.tk-comments')) return
+    wrap.innerHTML = ''
+    try {
+      window.twikoo.init({
+        el: wrap,
+        envId: 'https://waline.waxen233.top',
+        path: location.pathname
+      })
+    } catch (e) {}
+  }
+
   function reinit() {
     syncNav()
     restoreAside()
@@ -151,6 +167,7 @@
     lastY = 0
     onScroll()
     setTimeout(loadGiscus, 60)
+    setTimeout(reloadTwikoo, 80)
     window.dispatchEvent(new Event('resize'))
   }
 
