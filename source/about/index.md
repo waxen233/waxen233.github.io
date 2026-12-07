@@ -1,0 +1,135 @@
+---
+title: 关于
+date: 2026-11-21 17:35:11
+---
+
+<div class="about-me">
+<p>一个忧郁的男</p>
+</div>
+
+<div class="about-tech">
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#3ddc97"></span>
+<span class="tech-label">站点框架</span>
+<span class="tech-count">2 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://hexo.io" target="_blank" rel="noopener" style="--tech-color:#0e83cd">
+<i class="fas fa-cube"></i>
+<span class="tech-name">Hexo 8.1.2</span>
+<span class="tech-desc">把 Markdown 编译成静态 HTML</span>
+</a>
+<a class="tech-card" href="https://butterfly.js.org" target="_blank" rel="noopener" style="--tech-color:#7b8cff">
+<i class="fas fa-feather-alt"></i>
+<span class="tech-name">Butterfly 5.7.2</span>
+<span class="tech-desc">主题，版式和卡片结构的基础</span>
+</a>
+</div></div></div>
+
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#ffb454"></span>
+<span class="tech-label">内容与排版</span>
+<span class="tech-count">3 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://daringfireball.net/projects/markdown/" target="_blank" rel="noopener" style="--tech-color:#9aa3b8">
+<i class="fas fa-align-left"></i>
+<span class="tech-name">Markdown</span>
+<span class="tech-desc">文章都用它写，一条命令出站</span>
+</a>
+<a class="tech-card" href="https://github.com/lxgw/LxgwWenKai" target="_blank" rel="noopener" style="--tech-color:#f5a623">
+<i class="fas fa-font"></i>
+<span class="tech-name">霞鹜文楷 Screen</span>
+<span class="tech-desc">正文，走 jsDelivr 按需加载分片</span>
+</a>
+<a class="tech-card" href="https://fonts.google.com/specimen/Zen+Maru+Gothic" target="_blank" rel="noopener" style="--tech-color:#ff7b9c">
+<i class="fas fa-pen-nib"></i>
+<span class="tech-name">Zen Maru Gothic</span>
+<span class="tech-desc">标题、导航、按钮用的圆体</span>
+</a>
+</div></div></div>
+
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#6ba8ff"></span>
+<span class="tech-label">体验与动效</span>
+<span class="tech-count">4 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://swup.js.org/" target="_blank" rel="noopener" style="--tech-color:#00b7c2">
+<i class="fas fa-bolt"></i>
+<span class="tech-name">swup 4.10</span>
+<span class="tech-desc">换页只换容器，播放器不断</span>
+</a>
+<a class="tech-card" href="https://github.com/waxen233/waxen233.github.io/blob/main/source/js/scroll-expand.js" target="_blank" rel="noopener" style="--tech-color:#c07bff">
+<i class="fas fa-expand"></i>
+<span class="tech-name">点击展开</span>
+<span class="tech-desc">首屏小窗铺满，自己写的 rAF 缓动</span>
+</a>
+<a class="tech-card" href="https://github.com/waxen233/waxen233.github.io/blob/main/source/js/aside-widgets.js" target="_blank" rel="noopener" style="--tech-color:#5bd6a6">
+<i class="fas fa-clock"></i>
+<span class="tech-name">此刻 / 拾句</span>
+<span class="tech-desc">问候加天气，句子先存本地池</span>
+</a>
+<a class="tech-card" href="https://github.com/lucaong/minisearch" target="_blank" rel="noopener" style="--tech-color:#4fc3f7">
+<i class="fas fa-magnifying-glass"></i>
+<span class="tech-name">MiniSearch</span>
+<span class="tech-desc">搜 12 KB 的倒排索引，全在本地跑</span>
+</a>
+</div></div></div>
+
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#ff8a5c"></span>
+<span class="tech-label">部署与扩展</span>
+<span class="tech-count">7 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://pages.github.com/" target="_blank" rel="noopener" style="--tech-color:#8b949e">
+<i class="fas fa-cloud"></i>
+<span class="tech-name">GitHub Pages</span>
+<span class="tech-desc">静态站托管，推送即更新</span>
+</a>
+<a class="tech-card" href="https://waxen233.top" target="_blank" rel="noopener" style="--tech-color:#ffd166">
+<i class="fas fa-globe"></i>
+<span class="tech-name">waxen233.top</span>
+<span class="tech-desc">自定义域名，证书自动续</span>
+</a>
+<a class="tech-card" href="https://halo.waxen233.top" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
+<i class="fas fa-water"></i>
+<span class="tech-name">Halo 2.27.4</span>
+<span class="tech-desc">动态那半边，心愿墙跑在上面</span>
+</a>
+<a class="tech-card" href="https://caddyserver.com/" target="_blank" rel="noopener" style="--tech-color:#00a5b5">
+<i class="fas fa-shield-halved"></i>
+<span class="tech-name">Caddy</span>
+<span class="tech-desc">反代、TLS 和 iframe 的响应头</span>
+</a>
+<a class="tech-card" href="https://twikoo.js.org/" target="_blank" rel="noopener" style="--tech-color:#7c9cff">
+<i class="fas fa-comment-dots"></i>
+<span class="tech-name">Twikoo 2.0.20</span>
+<span class="tech-desc">评论服务，一个 Node 进程加 SQLite</span>
+</a>
+<a class="tech-card" href="https://www.goatcounter.com/" target="_blank" rel="noopener" style="--tech-color:#8bc34a">
+<i class="fas fa-chart-line"></i>
+<span class="tech-name">GoatCounter</span>
+<span class="tech-desc">访问统计，无 cookie，单个二进制</span>
+</a>
+<a class="tech-card" href="https://developer.chrome.com/docs/workbox" target="_blank" rel="noopener" style="--tech-color:#ffa726">
+<i class="fas fa-wifi"></i>
+<span class="tech-name">Workbox 思路的 SW</span>
+<span class="tech-desc">手写 Service Worker，断网能开旧页</span>
+</a>
+</div></div></div>
+</div>
+
+<div class="about-note">
+<p>站里所有自定义脚本都在 <a href="https://github.com/waxen233/waxen233.github.io" target="_blank" rel="noopener">这个仓库</a> 的 <code>source/js</code> 下，一共十来个，各管一件事：</p>
+<p class="about-note-list"><code>scroll-expand.js</code> 首屏小窗铺满 · <code>swup-init.js</code> 换页与转场 · <code>player.js</code> 左下角播放器 · <code>sidebar-merge.js</code> 侧栏合并 · <code>nav-darkmode.js</code> 日夜切换 · <code>aside-widgets.js</code> 此刻与拾句 · <code>card-tags.js</code> 卡片标签 · <code>about-tech.js</code> 这张折叠表 · <code>search.js</code> 站内搜索 · <code>pwa.js</code> 离线缓存注册</p>
+</div>
