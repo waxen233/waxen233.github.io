@@ -1133,3 +1133,20 @@ html[data-theme="dark"] .search-snippet { color: rgba(190, 200, 220, 0.75); }
   font-size: 13px;
   color: rgba(90, 100, 120, 0.8);
 }
+
+#footer .footer-powered {
+  margin: 0 auto 4px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #6b7488;
+}
+[data-theme="dark"] #footer .footer-powered { color: #9aa3b8; }
+#footer .footer-powered a {
+  color: inherit;
+  border-bottom: 1px dotted currentColor;
+  transition: color .2s, border-color .2s;
+}
+#footer .footer-powered a:hover {
+  color: var(--theme-color, #7fb0ff);
+  border-bottom-color: var(--theme-color, #7fb0ff);
+}

@@ -268,9 +268,12 @@ footer:
     since: 2025
   # Copyright of theme and framework
   copyright:
-    enable: true
+    enable: false
     version: true
   custom_text: |
+    <div class="footer-powered">
+      Powered by <a href="https://hexo.io">Hexo</a> &amp; <a href="https://butterfly.js.org">Butterfly</a>
+    </div>
     <div class="footer-tech">
       <span class="ft-dot" aria-hidden="true"></span>
       <span>waxen233.top</span>
