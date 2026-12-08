@@ -313,7 +313,7 @@ aside:
       link: https://github.com/waxen233
   card_announcement:
     enable: true
-    content: 这里记折腾。文章下面可以留言，右栏能搜索，页脚有 RSS。
+    content: 评论模块出问题了，首次进入刷新后方可查看
   card_recent_post:
     enable: true
     # If set 0 will show all
