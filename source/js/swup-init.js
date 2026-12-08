@@ -177,6 +177,7 @@
     if (typeof window.__ctInit === 'function') window.__ctInit()
     if (typeof window.__aboutTechInit === 'function') window.__aboutTechInit()
     if (typeof window.__awInit === 'function') window.__awInit()
+    if (typeof window.__mottoInit === 'function') window.__mottoInit()
     if (typeof window.__ndInit === 'function') window.__ndInit()
 
     window.scrollTo(0, 0)
