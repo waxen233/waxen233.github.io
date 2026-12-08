@@ -123,18 +123,33 @@
 
 
   /* swup 换页后评论容器是新的，主题的 twikoo.init 只在整页加载时跑过一次，这里补一次 */
-  function reloadTwikoo() {
+  function reloadTwikoo(attempt) {
+    attempt = attempt || 0
     var wrap = document.getElementById('twikoo-wrap')
-    if (!wrap || !window.twikoo || typeof window.twikoo.init !== 'function') return
+    if (!window.twikoo || typeof window.twikoo.init !== 'function') {
+      if (attempt < 4) setTimeout(function () { reloadTwikoo(attempt + 1) }, 200)
+      return
+    }
+    if (!wrap) {
+      if (attempt < 4) setTimeout(function () { reloadTwikoo(attempt + 1) }, 200)
+      return
+    }
     if (wrap.querySelector('.tk-comments')) return
     wrap.innerHTML = ''
     try {
       window.twikoo.init({
         el: wrap,
         envId: 'https://waline.waxen233.top',
-        path: location.pathname
+        path: location.pathname,
+        onCommentLoaded: function () {
+          if (window.btf && window.btf.loadLightbox) {
+            window.btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+          }
+        }
       })
-    } catch (e) {}
+    } catch (e) {
+      if (attempt < 4) setTimeout(function () { reloadTwikoo(attempt + 1) }, 250)
+    }
   }
 
   function reinit() {
@@ -167,7 +182,7 @@
     lastY = 0
     onScroll()
     setTimeout(loadGiscus, 60)
-    setTimeout(reloadTwikoo, 80)
+    setTimeout(function () { reloadTwikoo(0) }, 80)
     window.dispatchEvent(new Event('resize'))
   }
 
