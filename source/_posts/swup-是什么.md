@@ -13,7 +13,7 @@ tags:
 
 点「归档」，地址栏变了，内容换了，背景那张夜色湖景一动不动，左下角的播放器一秒没断。做完这件事的东西是一个二十多 KB 的库，叫 [swup](https://swup.js.org/)。
 
-## 工作原理
+## swup 做了什么
 
 普通网站换页是这样的：点链接，浏览器丢掉当前文档，重新请求 HTML，重新解析，重新执行所有 script，白屏一下，新页面出现。这一圈走完，JS 里的变量、播放器的进度、滚动位置全部归零。
 
@@ -29,7 +29,7 @@ new Swup({ containers: ['#body-wrap'], animationSelector: '#body-wrap' })
 
 容器之外的 DOM 不会被碰。这既是它快的原因，也是后面所有麻烦的来源。
 
-## 生命周期与钩子
+## 换页时按什么顺序执行
 
 swup 4 把这件事拆成两层：visit 是一次访问的生命周期，hooks 是能挂代码的时机。
 
@@ -43,11 +43,11 @@ link:click → visit:start → 抓取 → page:load → content:replace → page
 
 它还会等动画。CSS 动画、JS 动画、原生 View Transitions，它都等到结束才换内容，所以过渡写多长它都跟得上。
 
-## 容器外的代价
+## 麻烦都在容器之外
 
 装库花了五分钟。剩下两天全在处理「容器没被替换、但行为长在被替换内容上」的那些东西。
 
-### 导航丢失
+### 导航整块消失
 
 第一版只把内容区交给 swup，导航留在里面。换页之后导航不见了。控制台量出来是 `top:-35`、`opacity:0`：主题给导航写的是 `position:relative`，靠父级定位；容器一换，新 DOM 里的导航没有固定定位，被压到了视口外。
 
@@ -61,7 +61,7 @@ html.swup-enabled body > #nav {
 
 代价是每次换页要自己同步导航高亮。
 
-### 脚本不重跑
+### 脚本一辈子只跑一次
 
 官方文档里有一页专门叫 [Reloading Scripts](https://swup.js.org/getting-started/reloading-javascript/)，第一句是：你不能依赖 `DOMContentLoaded`。
 
@@ -78,7 +78,7 @@ swup.hooks.on('page:view', () => {
 });
 ```
 
-### 评论区不加载
+### 评论区空白
 
 giscus 的评论框是脚本注入的 iframe。换页后新 DOM 里那段 script 不执行，评论区就空着，只能自己检测、自己再插一遍。
 
@@ -90,7 +90,7 @@ giscus 的评论框是脚本注入的 iframe。换页后新 DOM 里那段 script
 
 中间还加过一层全屏暗幕去盖白闪。底色修好之后暗幕就成了多余遮挡，拆掉了。
 
-## 适用与取舍
+## 值不值得装
 
 我装了两天，现在愿意留着，但它有前提。
 
