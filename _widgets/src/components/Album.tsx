@@ -1,31 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 
-type Item = { src: string; alt: string; caption: string }
+type Item = { src: string; alt: string }
 
 const ITEMS: Item[] = [
-  {
-    src: '/img/album/meme-1.jpg',
-    alt: '如果你继续反对萝莉控的话，到那时我会杀了你',
-    caption: '眼镜男',
-  },
-  {
-    src: '/img/album/meme-2.jpg',
-    alt: '我会守护好蔚蓝档案',
-    caption: '守护蔚蓝档案',
-  },
-  {
-    src: '/img/album/meme-3.jpg',
-    alt: '我丢雷老谋',
-    caption: '我丢雷老谋',
-  },
-  {
-    src: '/img/album/meme-4.jpg',
-    alt: '67',
-    caption: '67',
-  },
+  { src: '/img/album/meme-1.jpg', alt: '如果你继续反对萝莉控的话，到那时我会杀了你' },
+  { src: '/img/album/meme-2.jpg', alt: '我会守护好蔚蓝档案' },
+  { src: '/img/album/meme-3.jpg', alt: '我丢雷老谋' },
+  { src: '/img/album/meme-4.jpg', alt: '67' },
 ]
 
 const N = ITEMS.length
+const GAP = 'min(46vw, 56vh)'
 
 function wrapDelta(raw: number) {
   return ((((raw + N / 2) % N) + N) % N) - N / 2
@@ -61,6 +46,15 @@ export default function Album() {
     return () => el.removeEventListener('wheel', onWheel)
   }, [])
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') step(-1)
+      if (e.key === 'ArrowRight') step(1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -72,7 +66,7 @@ export default function Album() {
     if (!drag.current.active) return
     const dx = e.clientX - drag.current.x
     if (Math.abs(dx) > 4) drag.current.moved = true
-    setPos(drag.current.pos - dx / 180)
+    setPos(drag.current.pos - dx / 240)
   }
 
   function onPointerUp(e: ReactPointerEvent<HTMLDivElement>) {
@@ -88,157 +82,24 @@ export default function Album() {
   }
 
   return (
-    <div className="album-shell">
-      <style>{`
-        body:has(.album-shell) #page-header.not-home-page { height: 250px; }
-        body:has(.album-shell) #page-header #page-site-info { top: 148px; }
-        .album-shell {
-          --album-ink: #17121a;
-          position: relative;
-          overflow: hidden;
-          border-radius: 26px;
-          padding: 20px 18px 22px;
-          background:
-            radial-gradient(120% 100% at 50% 0%, rgba(238,146,173,.20), transparent 58%),
-            linear-gradient(160deg, #0b0e14 0%, #14161e 55%, #0b0e14 100%);
-          box-shadow: 0 20px 60px rgba(5, 8, 14, .32), inset 0 1px 0 rgba(255,255,255,.10);
-          color: #f8f1f3;
-          user-select: none;
-        }
-        .album-shell::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          opacity: .22;
-          background-image: radial-gradient(rgba(255,255,255,.35) .6px, transparent .6px);
-          background-size: 4px 4px;
-          mix-blend-mode: soft-light;
-        }
-        .album-stage {
-          position: relative;
-          height: 320px;
-          perspective: 1200px;
-          touch-action: none;
-          cursor: grab;
-        }
-        .album-stage:active { cursor: grabbing; }
-        .album-ring {
-          position: absolute;
-          inset: 0;
-          transform-style: preserve-3d;
-        }
-        .album-card {
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          width: 200px;
-          height: 244px;
-          margin: -122px 0 0 -100px;
-          border: 0;
-          padding: 0;
-          border-radius: 18px;
-          overflow: hidden;
-          background: #0d1017;
-          font: inherit;
-          box-shadow: 0 22px 48px rgba(0,0,0,.38), 0 0 0 1px rgba(255,255,255,.14);
-          transform-style: preserve-3d;
-          transition: transform .62s cubic-bezier(.22,.61,.36,1), opacity .45s ease, filter .45s ease;
-          will-change: transform, opacity;
-        }
-        .album-card img {
-          width: 100%;
-          height: 100%;
-          display: block;
-          object-fit: contain;
-          background: #0d1017;
-          pointer-events: none;
-        }
-        .album-card::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
-          pointer-events: none;
-        }
-        .album-card.is-active {
-          box-shadow: 0 28px 64px rgba(0,0,0,.46), 0 0 0 1px rgba(247,196,214,.42);
-        }
-        .album-card.is-side { filter: saturate(.9) brightness(.82); }
-        .album-card.is-back { filter: saturate(.75) brightness(.64); }
-        .album-ui {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          padding: 4px 6px 0;
-        }
-        .album-meta { min-width: 0; }
-        .album-count {
-          margin: 0;
-          color: rgba(255,255,255,.56);
-          font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
-          letter-spacing: .14em;
-        }
-        .album-caption {
-          margin: 5px 0 0;
-          font-size: 15px;
-          font-weight: 650;
-          letter-spacing: .01em;
-          color: #fbf3f5;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .album-alt {
-          margin: 4px 0 0;
-          font-size: 12px;
-          line-height: 1.55;
-          color: rgba(255,255,255,.52);
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .album-nav { display: flex; gap: 8px; flex: none; }
-        .album-btn {
-          appearance: none;
-          width: 38px;
-          height: 38px;
-          border-radius: 999px;
-          border: 1px solid rgba(255,255,255,.16);
-          background: rgba(255,255,255,.06);
-          color: #f8eef1;
-          display: grid;
-          place-items: center;
-          cursor: pointer;
-          transition: background .2s, transform .2s, border-color .2s;
-        }
-        .album-btn:hover { background: rgba(255,255,255,.14); border-color: rgba(247,196,214,.48); }
-        .album-btn:active { transform: scale(.94); }
-        .album-btn svg { width: 16px; height: 16px; }
-        .album-hint {
-          margin: 9px 0 0;
-          color: rgba(255,255,255,.38);
-          font-size: 11px;
-          letter-spacing: .02em;
-          text-align: right;
-        }
-        @media (max-width: 700px) {
-          body:has(.album-shell) #page-header.not-home-page { height: 200px; }
-          body:has(.album-shell) #page-header #page-site-info { top: 108px; }
-          .album-shell { padding: 14px 12px 16px; border-radius: 20px; }
-          .album-stage { height: 260px; }
-          .album-card { width: 156px; height: 196px; margin: -98px 0 0 -78px; }
-          .album-ui { align-items: flex-end; }
-          .album-alt { display: none; }
-          .album-caption { font-size: 14px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .album-card { transition-duration: .01ms; }
-        }
-      `}</style>
+    <div className="album" style={{ ['--gap' as string]: GAP }}>
+      <div className="album-backdrop" aria-hidden="true">
+        {ITEMS.map((item, i) => (
+          <img
+            key={item.src}
+            src={item.src}
+            alt=""
+            className={i === active ? 'is-on' : ''}
+            draggable={false}
+          />
+        ))}
+      </div>
+      <div className="album-shade" aria-hidden="true" />
+
+      <header className="album-head">
+        <span className="album-name">相册</span>
+        <a className="album-return" href="/">返回博客</a>
+      </header>
 
       <div
         className="album-stage"
@@ -248,7 +109,7 @@ export default function Album() {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         role="region"
-        aria-label="相册，拖动或滚轮切换"
+        aria-label="相册，可使用左右方向键、滚轮或拖动切换"
       >
         <div className="album-ring">
           {ITEMS.map((item, i) => {
@@ -259,13 +120,13 @@ export default function Album() {
               <button
                 type="button"
                 key={item.src}
-                className={`album-card${activeCard ? ' is-active' : ''}${abs > 1.4 ? ' is-back' : abs > 0.8 ? ' is-side' : ''}`}
+                className={`album-card${activeCard ? ' is-active' : ''}`}
                 style={{
-                  transform: `translateX(${d * 188}px) translateZ(${-abs * 170}px) rotateY(${d * -22}deg) scale(${1 - abs * 0.13})`,
-                  opacity: activeCard ? 1 : Math.max(0, 0.82 - abs * 0.26),
-                  zIndex: 20 - Math.round(abs),
+                  transform: `translate(-50%, -50%) translateX(calc(var(--gap) * ${d})) translateZ(${-abs * 260}px) rotateY(${d * -14}deg) scale(${1 - abs * 0.16})`,
+                  opacity: activeCard ? 1 : Math.max(0, 0.34 - abs * 0.08),
+                  zIndex: 30 - Math.round(abs),
                   transition: dragging ? 'none' : undefined,
-                  cursor: activeCard ? 'grab' : 'pointer',
+                  pointerEvents: abs > 2.2 ? 'none' : 'auto',
                 }}
                 onClick={() => {
                   if (drag.current.moved) {
@@ -283,28 +144,180 @@ export default function Album() {
         </div>
       </div>
 
-      <div className="album-ui">
-        <div className="album-meta">
-          <p className="album-count">
-            {String(active + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
-          </p>
-          <p className="album-caption">{ITEMS[active].caption}</p>
-          <p className="album-alt">{ITEMS[active].alt}</p>
-        </div>
-        <div className="album-nav">
-          <button type="button" className="album-btn" onClick={() => step(-1)} aria-label="上一张">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <button type="button" className="album-btn" onClick={() => step(1)} aria-label="下一张">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
+      <div className="album-controls">
+        <button type="button" className="album-arrow" onClick={() => step(-1)} aria-label="上一张">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <button type="button" className="album-arrow" onClick={() => step(1)} aria-label="下一张">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
-      <p className="album-hint">拖动 / 滚轮 / 点两侧切换</p>
+
+      <p className="album-sr">使用左右方向键、滚轮或拖动切换照片。</p>
+
+      <style>{`
+        .album {
+          position: fixed;
+          inset: 0;
+          overflow: hidden;
+          background: #05070b;
+          color: #f7f2f4;
+          font-family: 'Zen Maru Gothic', 'LXGW WenKai Screen', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+          user-select: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .album-backdrop {
+          position: absolute;
+          inset: -10%;
+          filter: blur(64px) saturate(1.15) brightness(.58);
+          transform: scale(1.12);
+        }
+        .album-backdrop img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          opacity: 0;
+          transition: opacity .9s ease;
+        }
+        .album-backdrop img.is-on { opacity: 1; }
+        .album-shade {
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(ellipse at 50% 42%, rgba(4,6,10,.06) 0%, rgba(4,6,10,.58) 62%, #05070b 100%),
+            linear-gradient(180deg, rgba(5,7,11,.62), transparent 24%, transparent 66%, rgba(5,7,11,.82));
+        }
+        .album-head {
+          position: fixed;
+          z-index: 6;
+          top: 0;
+          left: 0;
+          right: 0;
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          padding: 30px 36px;
+          pointer-events: none;
+        }
+        .album-name {
+          font-size: 15px;
+          font-weight: 600;
+          letter-spacing: .28em;
+          color: rgba(255,255,255,.9);
+        }
+        .album-return {
+          pointer-events: auto;
+          color: rgba(255,255,255,.64);
+          font-size: 13px;
+          text-decoration: none;
+          letter-spacing: .06em;
+          transition: color .2s;
+        }
+        .album-return:hover { color: rgba(255,255,255,.96); }
+        .album-stage {
+          position: absolute;
+          inset: 0;
+          z-index: 3;
+          display: grid;
+          place-items: center;
+          perspective: 1800px;
+          touch-action: none;
+          cursor: grab;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+        .album-stage:active { cursor: grabbing; }
+        .album-ring {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          transform-style: preserve-3d;
+        }
+        .album-card {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: max-content;
+          height: max-content;
+          border: 0;
+          padding: 0;
+          background: transparent;
+          transform-style: preserve-3d;
+          transition: transform .68s cubic-bezier(.22,.61,.36,1), opacity .45s ease;
+          will-change: transform, opacity;
+          cursor: pointer;
+        }
+        .album-card img {
+          display: block;
+          width: auto;
+          height: auto;
+          max-width: min(38vw, 54vh);
+          max-height: min(64vh, 70vw);
+          object-fit: contain;
+          border-radius: 3px;
+          box-shadow: 0 32px 70px rgba(0,0,0,.5);
+          pointer-events: none;
+        }
+        .album-card.is-active { cursor: grab; }
+        .album-card.is-active:active { cursor: grabbing; }
+        .album-card:focus-visible {
+          outline: 2px solid rgba(255,255,255,.9);
+          outline-offset: 8px;
+        }
+        .album-controls {
+          position: fixed;
+          z-index: 6;
+          left: 50%;
+          bottom: 30px;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 10px;
+        }
+        .album-arrow {
+          appearance: none;
+          width: 46px;
+          height: 46px;
+          border: 0;
+          padding: 0;
+          background: transparent;
+          color: rgba(255,255,255,.62);
+          display: grid;
+          place-items: center;
+          cursor: pointer;
+          transition: color .2s, transform .2s;
+        }
+        .album-arrow:hover { color: rgba(255,255,255,.95); }
+        .album-arrow:active { transform: scale(.92); }
+        .album-arrow svg { width: 26px; height: 26px; }
+        .album-sr {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+          border: 0;
+        }
+        @media (max-width: 700px) {
+          .album-head { padding: 22px 22px; }
+          .album-name { font-size: 14px; letter-spacing: .22em; }
+          .album-return { font-size: 12px; }
+          .album-card img { max-width: 78vw; max-height: 64vh; }
+          .album-controls { bottom: 20px; }
+          .album-backdrop { filter: blur(40px) saturate(1.08) brightness(.38); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .album-card, .album-backdrop img { transition-duration: .01ms; }
+        }
+      `}</style>
     </div>
   )
 }
