@@ -20,6 +20,28 @@
   var audio = null
   var root = null
   var open = false
+  var listeners = []
+
+  function state() {
+    var s = songs[index] || null
+    return {
+      index: index,
+      song: s,
+      playing: !!audio && !audio.paused,
+      time: audio ? audio.currentTime || 0 : 0,
+      duration: audio && isFinite(audio.duration) ? audio.duration : 0,
+      volume: audio ? audio.volume : 1,
+      muted: !!audio && audio.muted
+    }
+  }
+
+  function notify() {
+    if (!listeners.length) return
+    var st = state()
+    listeners.slice().forEach(function (fn) {
+      try { fn(st) } catch (e) {}
+    })
+  }
 
   function fmt(s) {
     if (!isFinite(s) || s < 0) s = 0
@@ -37,6 +59,7 @@
     var p = d ? (audio.currentTime / d) * 100 : 0
     qa('.pl-bar-fill').forEach(function (n) { n.style.width = p.toFixed(2) + '%' })
     qa('[data-time]').forEach(function (n) { n.textContent = fmt(audio.currentTime) + ' / ' + fmt(d) })
+    notify()
   }
 
   function syncButton() {
@@ -44,6 +67,7 @@
     qa('[data-play]').forEach(function (n) { n.innerHTML = playing ? ICON.pause : ICON.play })
     if (playing) root.setAttribute('data-playing', '')
     else root.removeAttribute('data-playing')
+    notify()
   }
 
   function load(i, autoplay) {
@@ -56,6 +80,7 @@
     qa('[data-artist]').forEach(function (n) { n.textContent = s.artist || '' })
     if (s.pic) root.style.setProperty('--dock-cover', 'url("' + s.pic + '")')
     if (autoplay) audio.play().catch(function () {})
+    notify()
   }
 
   function toggle() {
@@ -270,7 +295,9 @@
     if (!root) return
 
     audio = new Audio()
-    audio.preload = 'none'
+    audio.preload = 'auto'
+    audio.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(audio)
     audio.addEventListener('timeupdate', paint)
     audio.addEventListener('loadedmetadata', paint)
     audio.addEventListener('play', syncButton)
@@ -291,9 +318,33 @@
         return true
       },
       toggle: function () { toggle() },
+      next: function () { load(index + 1, true) },
+      prev: function () { load(index - 1, true) },
+      seek: function (t) {
+        if (!audio || !isFinite(t)) return
+        var d = audio.duration || 0
+        audio.currentTime = Math.max(0, Math.min(t, d || t))
+        notify()
+      },
+      setVolume: function (v) {
+        if (!audio || !isFinite(v)) return
+        audio.volume = Math.max(0, Math.min(1, v))
+        audio.muted = false
+        notify()
+      },
       current: function () { return index },
       isPlaying: function () { return !!audio && !audio.paused },
-      list: function () { return songs.slice() }
+      list: function () { return songs.slice() },
+      getState: state,
+      subscribe: function (fn) {
+        if (typeof fn !== 'function') return function () {}
+        listeners.push(fn)
+        fn(state())
+        return function () {
+          var i = listeners.indexOf(fn)
+          if (i >= 0) listeners.splice(i, 1)
+        }
+      }
     }
 
     /* 优先用本地清单（source/music/list.json），没有才退回 Meting 歌单 */
