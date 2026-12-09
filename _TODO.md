@@ -25,7 +25,7 @@
 
 ## 2026-12-09 新方向：Halo 当后台，Hexo 当展示层
 
-- [ ] **最小闭环**：Halo Content API 读取已发布文章 → 生成 Markdown/front-matter → 写入 `source/_posts` → GitHub Actions 构建；先确认只读接口是否需要个人令牌
+- [x] **最小闭环（2026-12-09 已跑通）**：`tools/halo-sync.mjs` 读取 Halo 公开 Content API（已发布文章，无需 token）→ `content.raw` 转 Markdown/front-matter → `source/_posts/halo/*.md`；`.github/workflows/pages.yml` 在 `npm ci` 后执行同步，push + 每 30 分钟定时 + 手动触发；当前用 `HALO_EXCLUDE=hello-halo` 排除 Halo 自带示例
 - [ ] **瞬间**：从 Halo 拉数据，在 Hexo 用现有卡片风格做原生页面 `/moments`
 - [ ] **友链**：展示 Halo 链接分组；申请提交按需加，未满 3 个友链前隐藏按钮
 - [ ] **音乐**：歌单由 Halo 管理，Hexo 复用现有播放器
