@@ -173,7 +173,7 @@ export default function Album() {
         .album-backdrop {
           position: absolute;
           inset: -10%;
-          filter: blur(64px) saturate(1.15) brightness(.58);
+          filter: blur(64px) saturate(1.18) brightness(.66);
           transform: scale(1.12);
         }
         .album-backdrop img {
@@ -190,8 +190,8 @@ export default function Album() {
           position: absolute;
           inset: 0;
           background:
-            radial-gradient(ellipse at 50% 42%, rgba(4,6,10,.06) 0%, rgba(4,6,10,.58) 62%, #05070b 100%),
-            linear-gradient(180deg, rgba(5,7,11,.62), transparent 24%, transparent 66%, rgba(5,7,11,.82));
+            radial-gradient(ellipse at 50% 42%, rgba(4,6,10,.03) 0%, rgba(4,6,10,.46) 62%, #05070b 100%),
+            linear-gradient(180deg, rgba(5,7,11,.52), transparent 24%, transparent 66%, rgba(5,7,11,.76));
         }
         .album-head {
           position: fixed;
@@ -265,6 +265,10 @@ export default function Album() {
           pointer-events: none;
         }
         .album-card.is-active { cursor: grab; }
+        .album-card.is-active img {
+          max-width: min(52vw, 70vh);
+          max-height: min(78vh, 86vw);
+        }
         .album-card.is-active:active { cursor: grabbing; }
         .album-card:focus-visible {
           outline: 2px solid rgba(255,255,255,.9);
