@@ -19,14 +19,15 @@
     var name = esc(link.name || '未命名站点')
     var url = esc(link.url || '#')
     var description = link.description ? '<div class="link-description">' + esc(link.description) + '</div>' : ''
+    var avatarStyle = 'grid-column:1;justify-self:start;width:40px;height:40px;border-radius:50%;object-fit:cover'
     var avatar = link.logo
-      ? '<img class="link-avatar" src="' + esc(link.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'"><span class="link-avatar-fallback" style="display:none">' + esc(initial(link.name)) + '</span>'
-      : '<span class="link-avatar-fallback">' + esc(initial(link.name)) + '</span>'
+      ? '<img class="link-avatar" style="' + avatarStyle + '" src="' + esc(link.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\'"><span class="link-avatar-fallback" style="display:none">' + esc(initial(link.name)) + '</span>'
+      : '<span class="link-avatar-fallback" style="' + avatarStyle + '">' + esc(initial(link.name)) + '</span>'
 
     return (
-      '<a class="link-card" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + name + '">' +
+      '<a class="link-card" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + name + '" style="display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;justify-items:start;padding:14px 16px;text-align:left">' +
         avatar +
-        '<div class="link-copy">' +
+        '<div class="link-copy" style="grid-column:2;min-width:0;text-align:left">' +
           '<div class="link-name">' + name + '</div>' +
           description +
         '</div>' +

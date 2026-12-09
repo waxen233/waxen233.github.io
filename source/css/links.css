@@ -36,9 +36,7 @@
 }
 
 .link-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid rgba(128, 128, 128, .14);
@@ -55,11 +53,20 @@
   transform: translateY(-1px);
 }
 
+.link-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
 .link-avatar {
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   object-fit: cover;
   background: rgba(128, 128, 128, .1);
 }
@@ -71,7 +78,7 @@
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 50% !important;
   background: rgba(128, 128, 128, .1);
   font-size: 16px;
   color: var(--theme-color, #c95a7f);
