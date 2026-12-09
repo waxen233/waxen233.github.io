@@ -22,3 +22,13 @@
 - 部署：`npx hexo deploy` 有时能直推，失败时用
   `cd /i/blog/.deploy_git && git -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 push origin HEAD:main`
 - 本会话里 browser 的 `clip` 截图常返回黑图，核对优先用整页截图
+
+## 2026-12-09 新方向：Halo 当后台，Hexo 当展示层
+
+- [ ] **最小闭环**：Halo Content API 读取已发布文章 → 生成 Markdown/front-matter → 写入 `source/_posts` → GitHub Actions 构建；先确认只读接口是否需要个人令牌
+- [ ] **瞬间**：从 Halo 拉数据，在 Hexo 用现有卡片风格做原生页面 `/moments`
+- [ ] **友链**：展示 Halo 链接分组；申请提交按需加，未满 3 个友链前隐藏按钮
+- [ ] **音乐**：歌单由 Halo 管理，Hexo 复用现有播放器
+- [ ] **知识库**：MiniDocs 数据在 Hexo 上重画页面，不公开 Halo 的 `/docs`
+- [ ] **验收**：现有首屏、swup、播放器、作者卡打字机、公告全部保持不变
+- 约束：文章唯一源是 Halo，`source/_posts` 只放同步产物，不手改；评论继续用 Twikoo

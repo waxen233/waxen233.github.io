@@ -24,6 +24,11 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Sync Halo posts
+        run: node tools/halo-sync.mjs
+        env:
+          HALO_URL: https://halo.waxen233.top
+          HALO_EXCLUDE: hello-halo
       - run: npx hexo clean && npx hexo generate
       - uses: actions/upload-pages-artifact@v3
         with:
