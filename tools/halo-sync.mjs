@@ -26,7 +26,7 @@ const OUT_DIR = DRY_RUN
   ? path.join(ROOT, '.tmp', 'halo-sync-preview')
   : path.join(ROOT, 'source', '_posts', 'halo')
 const EXCLUDE = new Set(
-  (process.env.HALO_EXCLUDE || '')
+  (process.env.HALO_EXCLUDE ?? 'hello-halo')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
