@@ -46,6 +46,7 @@ comments: false
       <h2 class="music-shelf-title">歌单</h2>
       <span class="music-count" id="music-count">正在读取…</span>
     </div>
+    <p class="music-source" id="music-source"></p>
     <div class="music-list" id="music-list">
       <p class="music-status">正在读取…</p>
     </div>

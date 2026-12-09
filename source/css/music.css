@@ -485,3 +485,21 @@ body:has(#music-app) #page-header #page-site-info {
 body:has(#music-app) #site-player {
   display: none !important;
 }
+
+
+.music-source {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--music-dim);
+  letter-spacing: 0.02em;
+}
+
+.music-source a {
+  color: var(--music-accent);
+  text-decoration: none;
+}
+
+.music-source a:hover {
+  text-decoration: underline;
+}

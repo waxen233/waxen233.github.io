@@ -5,6 +5,7 @@
   var stage = null
   var listEl = null
   var countEl = null
+  var sourceEl = null
   var titleEl = null
   var artistEl = null
   var bgEl = null
@@ -234,6 +235,22 @@
     tick()
   }
 
+  function renderSource(meta) {
+    if (!sourceEl) return
+    sourceEl.textContent = ''
+    if (!meta || !meta.playlistName) return
+    var link = document.createElement('a')
+    link.href = meta.haloUrl || 'https://halo.waxen233.top/music'
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Halo 歌单「' + meta.playlistName + '」'
+    sourceEl.appendChild(document.createTextNode('来自 '))
+    sourceEl.appendChild(link)
+    if (meta.playlistTotal && meta.playableTotal) {
+      sourceEl.appendChild(document.createTextNode(' · 本地可播放 ' + meta.playableTotal + ' / ' + meta.playlistTotal))
+    }
+  }
+
   function init() {
     root = document.getElementById('music-app')
     if (!root) {
@@ -246,6 +263,7 @@
     stage = document.getElementById('music-stage')
     listEl = document.getElementById('music-list')
     countEl = document.getElementById('music-count')
+    sourceEl = document.getElementById('music-source')
     titleEl = document.getElementById('music-title')
     artistEl = document.getElementById('music-artist')
     bgEl = document.getElementById('music-bg')
@@ -263,13 +281,19 @@
 
     if (unsubscribe) { unsubscribe(); unsubscribe = null }
 
-    fetch('/music/list.json', { cache: 'no-cache' })
+    var listPromise = fetch('/music/list.json', { cache: 'no-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status)
         return r.json()
       })
-      .then(function (data) {
+    var metaPromise = fetch('/music/meta.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null })
+      .catch(function () { return null })
+    Promise.all([listPromise, metaPromise])
+      .then(function (result) {
+        var data = result[0]
         songs = Array.isArray(data) ? data : []
+        renderSource(result[1])
         renderList()
         waitForPlayer(function (p) {
           player = p

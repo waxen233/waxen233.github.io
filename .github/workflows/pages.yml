@@ -31,6 +31,11 @@ jobs:
         env:
           HALO_URL: https://halo.waxen233.top
           HALO_EXCLUDE: hello-halo
+      - name: Sync Halo music playlist
+        run: node tools/halo-ncm-sync.mjs
+        continue-on-error: true
+        env:
+          HALO_URL: https://halo.waxen233.top
       - run: npx hexo clean && npx hexo generate
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,18 @@
+{
+  "source": "halo-plugin-ncm",
+  "haloUrl": "https://halo.waxen233.top/music",
+  "user": "17299312155",
+  "playlistId": "18709047803",
+  "playlistName": "新建歌单3",
+  "playlistCover": "https://p1.music.126.net/qXN-ehvhohaHMMutBQUMpA==/109951169237165975.jpg",
+  "playlistTotal": 13,
+  "playableTotal": 12,
+  "missing": [
+    {
+      "id": "618325",
+      "name": "絆",
+      "artist": "miu-clips"
+    }
+  ],
+  "updatedAt": "2026-12-09T14:01:59.266Z"
+}
