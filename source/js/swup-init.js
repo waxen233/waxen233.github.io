@@ -180,7 +180,6 @@
     if (typeof window.__mottoInit === 'function') window.__mottoInit()
     if (typeof window.__momentsInit === 'function') window.__momentsInit()
     if (typeof window.__linksInit === 'function') window.__linksInit()
-    if (typeof window.__musicInit === 'function') window.__musicInit()
     if (typeof window.__ndInit === 'function') window.__ndInit()
 
     window.scrollTo(0, 0)
