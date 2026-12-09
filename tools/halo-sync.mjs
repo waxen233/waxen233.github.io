@@ -29,6 +29,10 @@ const MOMENTS_API = '/apis/api.moment.halo.run/v1alpha1/moments'
 const MOMENTS_OUT = DRY_RUN
   ? path.join(OUT_DIR, 'moments.json')
   : path.join(ROOT, 'source', 'moments', 'data.json')
+const LINKS_API = '/apis/api.link.halo.run/v1alpha1'
+const LINKS_OUT = DRY_RUN
+  ? path.join(OUT_DIR, 'links.json')
+  : path.join(ROOT, 'source', 'links', 'data.json')
 const EXCLUDE = new Set(
   (process.env.HALO_EXCLUDE ?? 'hello-halo')
     .split(',')
@@ -129,6 +133,83 @@ async function syncMoments() {
   )
   log(`瞬间：${items.length} 条 -> ${path.relative(ROOT, MOMENTS_OUT)}`)
   return items.length
+}
+
+async function listLinkGroups() {
+  const data = await api(`${LINKS_API}/linkgroups`)
+  if (Array.isArray(data)) return data
+  return Array.isArray(data.items) ? data.items : []
+}
+
+async function listLinks() {
+  const links = []
+  for (let page = 1; ; page += 1) {
+    const data = await api(`${LINKS_API}/links?page=${page}&size=${PAGE_SIZE}`)
+    const items = Array.isArray(data.items) ? data.items : []
+    links.push(...items)
+    if (items.length === 0) break
+    if (data.hasNext === false) break
+    if (links.length >= (data.total || 0)) break
+    if (page > 1000) fail('友链分页超过 1000 页，停止')
+  }
+  return links
+}
+
+function normalizeLink(raw) {
+  const spec = raw.spec || {}
+  const url = absoluteUrl(spec.url || spec.link || '')
+  if (!url) return null
+  return {
+    name: spec.displayName || raw.metadata?.name || '未命名',
+    url,
+    logo: absoluteUrl(spec.logo || spec.avatar || ''),
+    description: spec.description || spec.excerpt || '',
+    group: spec.groupName || spec.group || spec.linkGroup || '',
+    priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 0
+  }
+}
+
+async function syncLinks() {
+  const [rawGroups, rawLinks] = await Promise.all([listLinkGroups(), listLinks()])
+  const groups = []
+  const byName = new Map()
+  const other = { name: '__other', displayName: '友链', priority: 999, links: [] }
+  byName.set(other.name, other)
+
+  for (const raw of rawGroups) {
+    const spec = raw.spec || {}
+    const name = raw.metadata?.name || spec.displayName || `group-${groups.length}`
+    const group = {
+      name,
+      displayName: spec.displayName || name,
+      priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 0,
+      links: []
+    }
+    groups.push(group)
+    byName.set(name, group)
+    if (group.displayName) byName.set(group.displayName, group)
+  }
+
+  for (const raw of rawLinks) {
+    const link = normalizeLink(raw)
+    if (!link) continue
+    const target = byName.get(link.group) || other
+    target.links.push(link)
+  }
+
+  if (other.links.length) groups.push(other)
+  for (const group of groups) group.links.sort((a, b) => a.priority - b.priority)
+  groups.sort((a, b) => a.priority - b.priority)
+  const total = groups.reduce((sum, group) => sum + group.links.length, 0)
+
+  await fs.mkdir(path.dirname(LINKS_OUT), { recursive: true })
+  await fs.writeFile(
+    LINKS_OUT,
+    `${JSON.stringify({ updatedAt: new Date().toISOString(), total, groups }, null, 2)}\n`,
+    'utf8'
+  )
+  log(`友链：${groups.filter((g) => g.links.length).length} 组 / ${total} 条 -> ${path.relative(ROOT, LINKS_OUT)}`)
+  return total
 }
 
 function isPublished(post) {
@@ -445,6 +526,12 @@ async function main() {
     await syncMoments()
   } catch (error) {
     log(`瞬间同步失败（文章已写入，保留旧数据）：${error?.message || error}`)
+  }
+
+  try {
+    await syncLinks()
+  } catch (error) {
+    log(`友链同步失败（其他数据已写入，保留旧数据）：${error?.message || error}`)
   }
 }
 
