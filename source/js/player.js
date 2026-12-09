@@ -279,6 +279,21 @@
     restorePos()
     makeDraggable()
 
+    /* 给音乐页用的最小控制接口，复用同一个 audio，避免出现第二只播放器 */
+    window.__sitePlayer = {
+      play: function (i) {
+        if (!songs.length) return false
+        open = true
+        root.setAttribute('data-open', '')
+        load(i, true)
+        return true
+      },
+      toggle: function () { toggle() },
+      current: function () { return index },
+      isPlaying: function () { return !!audio && !audio.paused },
+      list: function () { return songs.slice() }
+    }
+
     /* 优先用本地清单（source/music/list.json），没有才退回 Meting 歌单 */
     fetch('/music/list.json', { cache: 'no-cache' })
       .then(function (r) {

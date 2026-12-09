@@ -92,9 +92,9 @@ def main():
                 os.remove(cover_path)
             except OSError:
                 pass
-            default = os.path.join(COVERS, "_default.jpg")
+            default = os.path.join(COVERS, "default-cover.jpg")
             if os.path.exists(default):
-                cover_name = "_default.jpg"
+                cover_name = "default-cover.jpg"
                 has_cover = True
 
         songs.append({
