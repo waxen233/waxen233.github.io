@@ -1,12 +1,21 @@
 {
-  "updatedAt": "2026-12-09T12:00:06.193Z",
-  "total": 0,
+  "updatedAt": "2026-12-09T15:55:30.964Z",
+  "total": 1,
   "groups": [
     {
       "name": "link-group-a0ryeur4",
       "displayName": "友链",
       "priority": 1,
-      "links": []
+      "links": [
+        {
+          "name": "zuige's blog",
+          "url": "https://blog.zuiges.com",
+          "logo": "https://blog.zuiges.com/img/avatar.jpg",
+          "description": "软件开发 · 玩机折腾 · 技术随手记",
+          "group": "link-group-a0ryeur4",
+          "priority": 1
+        }
+      ]
     }
   ]
 }
