@@ -1130,7 +1130,7 @@ inject:
     - '<script src="/js/links.js?v=1" defer></script>'
     - '<script src="/js/swup-init.js?v=24" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
-    - '<script src="/js/album-window.js?v=2" defer></script>'
+    - '<script src="/js/album-window.js?v=4" defer></script>'
     - '<script src="/widgets/widgets.js?v=15"></script>'
     - '<script src="/js/nav-darkmode.js?v=4"></script>'
 # CDN Settings

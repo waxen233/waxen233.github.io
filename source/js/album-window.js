@@ -1,11 +1,10 @@
-/* 相册是独立页：导航里的相册链接固定在新窗口打开 */
+/* 相册是独立页：不要让 swup 当成局部换页 */
 (function () {
   function mark() {
     var links = document.querySelectorAll('a[href*="/album/"]')
     for (var i = 0; i < links.length; i++) {
-      links[i].target = '_blank'
-      links[i].rel = 'noopener'
       links[i].setAttribute('data-no-swup', '')
+      links[i].target = '_self'
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark)
