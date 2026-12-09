@@ -5,6 +5,7 @@
     for (var i = 0; i < links.length; i++) {
       links[i].target = '_blank'
       links[i].rel = 'noopener'
+      links[i].setAttribute('data-no-swup', '')
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark)
