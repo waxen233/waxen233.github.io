@@ -1,0 +1,128 @@
+/* 瞬间页：数据来自 Halo，样式跟正文同一套纸感 */
+.moments-app {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 2px 0 14px;
+}
+
+.moments-loading,
+.moments-empty,
+.moments-error {
+  padding: 26px 2px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--font-color, #4c4948);
+  opacity: .58;
+}
+
+.moment + .moment {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(128, 128, 128, .16);
+}
+
+.moment-date {
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: .03em;
+  color: var(--font-color, #4c4948);
+  opacity: .52;
+}
+
+.moment-body {
+  margin-top: 10px;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--font-color, #2c3446);
+  overflow-wrap: anywhere;
+}
+
+.moment-body > :first-child {
+  margin-top: 0;
+}
+
+.moment-body > :last-child {
+  margin-bottom: 0;
+}
+
+.moment-body p {
+  margin: .7em 0;
+}
+
+.moment-body a {
+  color: var(--theme-color, #c95a7f);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.moment-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 14px 0;
+  border-radius: 12px;
+}
+
+.moment-body video,
+.moment-body audio {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  border-radius: 12px;
+}
+
+.moment-body iframe {
+  width: 100%;
+  min-height: 320px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.moment-body blockquote {
+  margin: 14px 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid rgba(128, 128, 128, .3);
+  opacity: .82;
+}
+
+.moment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.moment-tag {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--theme-color, #c95a7f);
+  opacity: .76;
+}
+
+html[data-theme="dark"] .moment + .moment {
+  border-top-color: rgba(255, 255, 255, .12);
+}
+
+html[data-theme="dark"] .moment-body {
+  color: var(--font-color, rgba(240, 243, 248, .88));
+}
+
+html[data-theme="dark"] .moment-date {
+  opacity: .62;
+}
+
+@media (max-width: 767px) {
+  .moments-app {
+    padding: 0 2px 10px;
+  }
+
+  .moment + .moment {
+    margin-top: 24px;
+    padding-top: 22px;
+  }
+
+  .moment-body {
+    font-size: 15px;
+  }
+}

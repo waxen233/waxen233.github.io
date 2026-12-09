@@ -25,6 +25,10 @@ const DRY_RUN = process.argv.includes('--dry-run') || process.env.DRY_RUN === '1
 const OUT_DIR = DRY_RUN
   ? path.join(ROOT, '.tmp', 'halo-sync-preview')
   : path.join(ROOT, 'source', '_posts', 'halo')
+const MOMENTS_API = '/apis/api.moment.halo.run/v1alpha1/moments'
+const MOMENTS_OUT = DRY_RUN
+  ? path.join(OUT_DIR, 'moments.json')
+  : path.join(ROOT, 'source', 'moments', 'data.json')
 const EXCLUDE = new Set(
   (process.env.HALO_EXCLUDE ?? 'hello-halo')
     .split(',')
@@ -66,6 +70,65 @@ async function listPosts() {
     if (page > 1000) fail('分页超过 1000 页，停止')
   }
   return posts
+}
+
+async function listMoments() {
+  const moments = []
+  for (let page = 1; ; page += 1) {
+    const data = await api(`${MOMENTS_API}?page=${page}&size=${PAGE_SIZE}`)
+    const items = Array.isArray(data.items) ? data.items : []
+    moments.push(...items)
+    if (items.length === 0) break
+    if (data.hasNext === false) break
+    if (moments.length >= (data.total || 0)) break
+    if (page > 1000) fail('瞬间分页超过 1000 页，停止')
+  }
+  return moments
+}
+
+function absolutizeHtml(html) {
+  return String(html || '')
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/\b(src|href|poster)="(\/(?!\/)[^"]*)"/g, (_, attr, value) => {
+      return `${attr}="${HALO_URL}${value}"`
+    })
+}
+
+async function syncMoments() {
+  const raw = await listMoments()
+  const now = Date.now()
+  const items = raw
+    .filter((moment) => {
+      const spec = moment.spec || {}
+      const release = new Date(spec.releaseTime || moment.metadata?.creationTimestamp || 0).getTime()
+      return spec.approved === true && spec.visible === 'PUBLIC' && release <= now
+    })
+    .sort((a, b) => {
+      const at = new Date(a.spec?.releaseTime || a.metadata?.creationTimestamp || 0).getTime()
+      const bt = new Date(b.spec?.releaseTime || b.metadata?.creationTimestamp || 0).getTime()
+      return bt - at
+    })
+    .map((moment) => {
+      const spec = moment.spec || {}
+      const tags = (Array.isArray(spec.tags) ? spec.tags : [])
+        .map((tag) => (typeof tag === 'string' ? tag : tag?.displayName || tag?.name || ''))
+        .filter(Boolean)
+      return {
+        id: moment.metadata?.name || '',
+        time: spec.releaseTime || moment.metadata?.creationTimestamp || '',
+        html: absolutizeHtml(spec.content?.html || spec.content?.raw || ''),
+        tags
+      }
+    })
+
+  await fs.mkdir(path.dirname(MOMENTS_OUT), { recursive: true })
+  await fs.writeFile(
+    MOMENTS_OUT,
+    `${JSON.stringify({ updatedAt: new Date().toISOString(), items }, null, 2)}\n`,
+    'utf8'
+  )
+  log(`瞬间：${items.length} 条 -> ${path.relative(ROOT, MOMENTS_OUT)}`)
+  return items.length
 }
 
 function isPublished(post) {
@@ -377,6 +440,12 @@ async function main() {
   }
 
   log(`完成：${written.length} 篇`)
+
+  try {
+    await syncMoments()
+  } catch (error) {
+    log(`瞬间同步失败（文章已写入，保留旧数据）：${error?.message || error}`)
+  }
 }
 
 main().catch((error) => fail(error?.stack || String(error)))

@@ -511,6 +511,7 @@ html:not(:has(#page-header.full_page)) #post {
 
 html[data-theme="dark"]:not(:has(#page-header.full_page)) #recent-posts .recent-post-item,
 html[data-theme="dark"]:not(:has(#page-header.full_page)) .card-widget,
+html[data-theme="dark"]:not(:has(#page-header.full_page)) #content-inner > #page,
 html[data-theme="dark"]:not(:has(#page-header.full_page)) #post {
   background: rgba(20, 23, 31, 0.72) !important;
   border-color: rgba(255, 255, 255, 0.08);
