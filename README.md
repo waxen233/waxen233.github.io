@@ -24,6 +24,7 @@
 - Service Worker 离线缓存，断网可访问已读页面
 - 文章评论（Twikoo）、心愿墙（Halo）、访问统计（GoatCounter）
 - 深浅色主题、RSS 与站点地图
+- 相册页：React 无限封面流，独立全屏页面
 
 ## 技术栈
 
@@ -34,6 +35,7 @@
 | 标题与代码 | Zen Maru Gothic、JetBrains Mono |
 | 页面交互 | swup 4.10，自研滚动缓动与首屏展开 |
 | 站内搜索 | MiniSearch |
+| 页面组件 | React 19 + Vite 8（独立 `_widgets` 工程，IIFE 产物） |
 | 托管与网关 | GitHub Pages，Caddy（TLS 与反向代理） |
 | 服务端 | Halo 2.27.4、Twikoo 2.0.20、GoatCounter、SillyTavern |
 
@@ -79,6 +81,7 @@ git -c http.proxy=http://127.0.0.1:7897 \
 ├── _config.yml              # Hexo 主配置
 ├── _config.butterfly.yml    # 主题配置、注入的样式与脚本
 ├── scripts/                 # 构建期钩子（搜索索引生成）
+├── _widgets/               # React 组件工程（Vite library，不参与 Hexo 生成）
 ├── source/
 │   ├── _posts/              # 文章
 │   ├── css/                 # 全站自定义样式
@@ -110,6 +113,26 @@ git -c http.proxy=http://127.0.0.1:7897 \
 | `minisearch.umd.js` | MiniSearch 运行时 |
 
 样式集中在 `source/css/scroll-expand.css`，按页面区块分段组织。
+
+## 内嵌 React 组件
+
+站内部分页面不是纯 Markdown，而是通过 `_widgets/` 里的 React 组件挂载。
+
+- `_widgets/` 是独立的 Vite library 工程（React 19 / Vite 8），Hexo 只读取 `source/`、`themes/`、`_config.yml`，所以它不参与站点生成。
+- 组件登记在 `_widgets/src/index.tsx` 的 `registry` 中，键名对应页面里的 `data-widget` 值。
+- 构建：
+
+```bash
+cd _widgets
+npm run build
+cp dist/widgets.js ../source/widgets/widgets.js
+```
+
+- 页面里写 `<div data-widget="album"></div>`，`boot()` 会扫描 `[data-widget]` 并调用 `createRoot` 挂载；`source/js/swup-init.js` 在无刷新换页后重新扫描。
+- 样式写在组件内部的 `<style>` 里，不依赖主题 CSS，避免污染全站。
+- 当前组件：`album`（相册无限封面流）、`demo`（占位示例）。
+- 修改组件后必须递增 `_config.butterfly.yml` 里的 `widgets.js?v=N`，否则 GitHub Pages 缓存会让浏览器继续用旧产物。
+- Vite 的 lib 模式不会自动替换 `process.env.NODE_ENV`，`_widgets/vite.config.ts` 里已显式 `define`，否则浏览器会报 `process is not defined`。
 
 ## 许可
 
