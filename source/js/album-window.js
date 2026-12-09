@@ -1,10 +1,13 @@
-/* 相册是独立沉浸页：从导航点开时另开一个窗口 */
+/* 相册是独立页：导航里的相册链接固定在新窗口打开 */
 (function () {
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href*="/album/"]') : null
-    if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    var w = window.open(a.href, '_blank', 'noopener')
-    if (!w) location.href = a.href
-  }, true)
+  function mark() {
+    var links = document.querySelectorAll('a[href*="/album/"]')
+    for (var i = 0; i < links.length; i++) {
+      links[i].target = '_blank'
+      links[i].rel = 'noopener'
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark)
+  else mark()
+  window.addEventListener('swup:page:view', mark)
 })()
