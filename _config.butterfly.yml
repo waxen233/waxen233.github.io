@@ -1128,9 +1128,9 @@ inject:
     - '<script src="/js/author-motto.js?v=2" defer></script>'
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=1" defer></script>'
-    - '<script src="/js/music-page.js?v=2" defer></script>'
+    - '<script src="/js/music-page.js?v=3" defer></script>'
     - '<script src="/js/swup-init.js?v=22" defer></script>'
-    - '<script src="/js/player.js?v=9" defer></script>'
+    - '<script src="/js/player.js?v=10" defer></script>'
     - '<script src="/widgets/widgets.js?v=12"></script>'
     - '<script src="/js/nav-darkmode.js?v=4"></script>'
 # CDN Settings

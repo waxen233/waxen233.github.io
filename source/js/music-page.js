@@ -36,7 +36,7 @@
   function play(i) {
     var p = window.__sitePlayer
     if (!p || typeof p.play !== 'function') return
-    p.play(i)
+    if (p.play(i) === false) return
     active = i
     paintActive()
   }

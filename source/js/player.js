@@ -176,6 +176,8 @@
 
     document.addEventListener('click', function (e) {
       if (!open) return
+      /* 音乐页点歌后不要再把刚展开的 dock 收回去 */
+      if (e.target && e.target.closest && e.target.closest('#music-app')) return
       if (!root.contains(e.target)) {
         open = false
         root.removeAttribute('data-open')
