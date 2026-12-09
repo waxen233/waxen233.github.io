@@ -180,6 +180,16 @@
     if (typeof window.__mottoInit === 'function') window.__mottoInit()
     if (typeof window.__momentsInit === 'function') window.__momentsInit()
     if (typeof window.__linksInit === 'function') window.__linksInit()
+    if (window.Widgets) {
+      document.querySelectorAll('[data-widget]').forEach(function (el) {
+        if (el.dataset.widgetMounted === '1') return
+        try {
+          if (window.Widgets.mount(el)) el.dataset.widgetMounted = '1'
+        } catch (err) {
+          console.warn('[widgets] remount failed:', err)
+        }
+      })
+    }
     if (typeof window.__ndInit === 'function') window.__ndInit()
 
     window.scrollTo(0, 0)

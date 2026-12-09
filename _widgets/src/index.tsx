@@ -1,5 +1,6 @@
 import { createRoot, type Root } from 'react-dom/client'
 import Demo from './components/Demo'
+import Album from './components/Album'
 
 /**
  * 组件登记表：name 就是页面里 data-widget 的值
@@ -7,6 +8,7 @@ import Demo from './components/Demo'
  */
 const registry: Record<string, React.ComponentType<any>> = {
   demo: Demo,
+  album: Album,
 }
 
 declare global {

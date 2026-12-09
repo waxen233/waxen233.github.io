@@ -28,6 +28,7 @@ menu:
     留言板: /message/ || fas fa-comment-dots
     心愿墙: /wishes/ || fas fa-gift
     音乐: /music/ || fas fa-music
+    相册: /album/ || fas fa-images
   友链: /links/ || fas fa-link
   搜索: /search/ || fas fa-search
   关于: /about/ || fas fa-user
@@ -1127,9 +1128,9 @@ inject:
     - '<script src="/js/author-motto.js?v=2" defer></script>'
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=1" defer></script>'
-    - '<script src="/js/swup-init.js?v=23" defer></script>'
+    - '<script src="/js/swup-init.js?v=24" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
-    - '<script src="/widgets/widgets.js?v=12"></script>'
+    - '<script src="/widgets/widgets.js?v=13"></script>'
     - '<script src="/js/nav-darkmode.js?v=4"></script>'
 # CDN Settings
 # Don't modify the following settings unless you know how they work
