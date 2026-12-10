@@ -135,3 +135,228 @@ html[data-theme="dark"] .link-name {
     padding: 13px 14px;
   }
 }
+
+/* 友链申请：提交到 Halo 的公开申请接口 */
+.links-apply {
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(128, 128, 128, .14);
+}
+
+.links-apply-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.links-apply-note {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--font-color, #4c4948);
+  opacity: .5;
+}
+
+.links-apply-toggle {
+  flex: 0 0 auto;
+  padding: 8px 17px;
+  border: 1px solid rgba(128, 128, 128, .2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .42);
+  color: var(--font-color, #2c3446);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.links-apply-toggle:hover {
+  background: rgba(255, 255, 255, .72);
+  border-color: rgba(128, 128, 128, .32);
+}
+
+.links-apply-form {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(128, 128, 128, .14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .3);
+}
+
+.links-field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 14px;
+}
+
+.links-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--font-color, #4c4948);
+}
+
+.links-field span {
+  opacity: .62;
+}
+
+.links-field i {
+  color: var(--theme-color, #c95a7f);
+  font-style: normal;
+}
+
+.links-field-wide {
+  grid-column: span 2;
+}
+
+.links-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid rgba(128, 128, 128, .18);
+  border-radius: 8px;
+  outline: none;
+  background: rgba(255, 255, 255, .62);
+  color: var(--font-color, #2c3446);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.links-field input:focus {
+  border-color: rgba(201, 90, 127, .55);
+  background: rgba(255, 255, 255, .9);
+}
+
+.links-captcha-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.links-captcha-image {
+  flex: 0 0 auto;
+  width: 160px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: contain;
+  background: rgba(128, 128, 128, .08);
+}
+
+.links-captcha-field {
+  flex: 1 1 auto;
+}
+
+.links-captcha-refresh {
+  flex: 0 0 auto;
+  padding: 0 2px 10px;
+  border: 0;
+  background: none;
+  color: var(--font-color, #4c4948);
+  font: inherit;
+  font-size: 12px;
+  opacity: .62;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.links-apply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.links-apply-submit {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--theme-color, #c95a7f);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.links-apply-submit:hover {
+  transform: translateY(-1px);
+}
+
+.links-apply-submit:disabled {
+  opacity: .52;
+  cursor: default;
+  transform: none;
+}
+
+.links-apply-status {
+  min-height: 1.4em;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--font-color, #4c4948);
+  opacity: .7;
+}
+
+.links-apply-status[data-kind="error"] {
+  color: #b35252;
+  opacity: .95;
+}
+
+.links-apply-status[data-kind="success"] {
+  color: #4f8a66;
+  opacity: .95;
+}
+
+html[data-theme="dark"] .links-apply {
+  border-top-color: rgba(255, 255, 255, .1);
+}
+
+html[data-theme="dark"] .links-apply-toggle,
+html[data-theme="dark"] .links-apply-form {
+  background: rgba(255, 255, 255, .05);
+  border-color: rgba(255, 255, 255, .1);
+}
+
+html[data-theme="dark"] .links-apply-toggle:hover {
+  background: rgba(255, 255, 255, .09);
+}
+
+html[data-theme="dark"] .links-field input {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .12);
+}
+
+html[data-theme="dark"] .links-field input:focus {
+  background: rgba(255, 255, 255, .1);
+}
+
+@media (max-width: 767px) {
+  .links-apply-head {
+    align-items: center;
+  }
+
+  .links-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .links-field-wide {
+    grid-column: auto;
+  }
+
+  .links-captcha-row {
+    flex-wrap: wrap;
+  }
+
+  .links-captcha-field {
+    flex: 1 1 100px;
+  }
+
+  .links-apply-form {
+    padding: 14px;
+  }
+}
