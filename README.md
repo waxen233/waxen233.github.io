@@ -89,13 +89,16 @@ git -c http.proxy=http://127.0.0.1:7897 \
 │   ├── img/                 # 站点图片
 │   ├── video/               # 首屏视频
 │   ├── music/               # 播放器音频
+│   ├── moments/             # 瞬间页与 data.json
+│   ├── links/               # 友链页与 data.json
+│   ├── album/               # React 相册入口
 │   └── about|privacy|...    # 独立页面
 └── themes/                  # 主题（取自 npm 包）
 ```
 
 ## 自定义脚本
 
-`source/js` 下共十二个文件，均为原生实现，无打包与框架依赖。
+`source/js` 下共十六个文件，均为原生实现，无打包与框架依赖（`swup.umd.js`、`minisearch.umd.js` 是第三方运行时）。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -107,6 +110,10 @@ git -c http.proxy=http://127.0.0.1:7897 \
 | `aside-widgets.js` | 「此刻」天气问候与「拾句」语录卡片 |
 | `card-tags.js` | 文章卡片右下角标签 |
 | `about-tech.js` | 关于页技术栈折叠面板 |
+| `author-motto.js` | 作者卡「自己的发言」打字机 |
+| `moments.js` | Halo 瞬间页渲染 |
+| `links.js` | 友链展示与友链申请表单 |
+| `album-window.js` | 相册入口整页跳转 |
 | `search.js` | 站内搜索 |
 | `pwa.js` | 注册 Service Worker |
 | `swup.umd.js` | swup 运行时 |
