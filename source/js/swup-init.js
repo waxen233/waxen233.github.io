@@ -180,6 +180,7 @@
     if (typeof window.__mottoInit === 'function') window.__mottoInit()
     if (typeof window.__momentsInit === 'function') window.__momentsInit()
     if (typeof window.__linksInit === 'function') window.__linksInit()
+    if (typeof window.__docsInit === 'function') window.__docsInit()
     if (window.Widgets) {
       document.querySelectorAll('[data-widget]').forEach(function (el) {
         if (el.dataset.widgetMounted === '1') return

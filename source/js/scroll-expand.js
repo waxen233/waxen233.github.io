@@ -36,8 +36,8 @@
     if (!video) {
       video = document.createElement('video')
       video.id = 'hero-video'
-      video.src = '/video/hero.mp4'
-      video.poster = '/img/hero-poster.jpg'
+      video.src = '/video/hero.mp4?v=2'
+      video.poster = '/img/hero-poster.jpg?v=2'
       video.autoplay = true
       video.loop = true
       video.muted = true
@@ -59,8 +59,11 @@
     if (!document.getElementById('se-frame')) {
       var frame = document.createElement('div')
       frame.id = 'se-frame'
+      var bg = document.createElement('div')
+      bg.id = 'se-bg'
       var scrim = document.createElement('div')
       scrim.id = 'se-scrim'
+      frame.appendChild(bg)
       frame.appendChild(video)
       frame.appendChild(scrim)
       header.insertBefore(frame, header.firstChild)
@@ -73,6 +76,14 @@
       hint.id = 'se-hint'
       hint.textContent = '点一下展开'
       header.appendChild(hint)
+
+      var credit = document.createElement('a')
+      credit.id = 'se-credit'
+      credit.href = 'https://www.bilibili.com/video/BV1yeN46aEoa/'
+      credit.target = '_blank'
+      credit.rel = 'noopener noreferrer'
+      credit.textContent = '视频：Bilibili @千早你爱姐 · BV1yeN46aEoa'
+      header.appendChild(credit)
     }
 
     var frameEl = document.getElementById('se-frame')
