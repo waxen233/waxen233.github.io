@@ -141,6 +141,17 @@ cp dist/widgets.js ../source/widgets/widgets.js
 - 修改组件后必须递增 `_config.butterfly.yml` 里的 `widgets.js?v=N`，否则 GitHub Pages 缓存会让浏览器继续用旧产物。
 - Vite 的 lib 模式不会自动替换 `process.env.NODE_ENV`，`_widgets/vite.config.ts` 里已显式 `define`，否则浏览器会报 `process is not defined`。
 
+## 测试
+
+测试只检查构建产物，不启动浏览器：
+
+```bash
+npx hexo generate
+npm test
+```
+
+覆盖关键页面是否存在、挂载点与脚本是否注入、瞬间/友链 JSON 结构，以及第一方脚本的语法。GitHub Actions 在 `hexo generate` 后执行，失败会阻止部署。
+
 ## 许可
 
 文章内容采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) 许可协议。代码部分可自由使用。

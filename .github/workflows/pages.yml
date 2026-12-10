@@ -37,6 +37,8 @@ jobs:
         env:
           HALO_URL: https://halo.waxen233.top
       - run: npx hexo clean && npx hexo generate
+      - name: Smoke test
+        run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
