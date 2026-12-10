@@ -1127,7 +1127,7 @@ inject:
     - '<script src="/js/swup-preload.umd.js?v=1" defer></script>'
     - '<script src="/js/author-motto.js?v=2" defer></script>'
     - '<script src="/js/moments.js?v=1" defer></script>'
-    - '<script src="/js/links.js?v=5" defer></script>'
+    - '<script src="/js/links.js?v=6" defer></script>'
     - '<script src="/js/swup-init.js?v=24" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'

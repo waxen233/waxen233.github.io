@@ -296,6 +296,7 @@ html[data-theme="dark"] .link-name {
 
 .links-apply-status {
   min-height: 1.4em;
+  margin: 12px 2px 0;
   font-size: 12px;
   line-height: 1.6;
   color: var(--font-color, #4c4948);

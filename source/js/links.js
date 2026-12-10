@@ -64,9 +64,9 @@
           '</div>' +
           '<div class="links-apply-actions">' +
             '<button class="links-apply-submit" type="submit">提交申请</button>' +
-            '<span class="links-apply-status" role="status" aria-live="polite"></span>' +
           '</div>' +
         '</form>' +
+        '<p class="links-apply-status" role="status" aria-live="polite"></p>' +
       '</section>'
     )
   }
