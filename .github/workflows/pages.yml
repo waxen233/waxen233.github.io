@@ -36,6 +36,10 @@ jobs:
         continue-on-error: true
         env:
           HALO_URL: https://halo.waxen233.top
+
+      - name: Sync GoatCounter stats
+        run: node tools/fetch-goat-stats.mjs
+        continue-on-error: true
       - run: npx hexo clean && npx hexo generate
       - name: Smoke test
         run: npm test

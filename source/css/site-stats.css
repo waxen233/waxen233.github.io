@@ -1,0 +1,4 @@
+/* 侧栏 GoatCounter 统计行 */
+.goat-stat-item .item-count {
+  font-variant-numeric: tabular-nums;
+}

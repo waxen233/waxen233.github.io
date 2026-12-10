@@ -465,8 +465,8 @@ wordcount:
 
 # Busuanzi count for PV / UV in site
 busuanzi:
-  site_uv: true
-  site_pv: true
+  site_uv: false
+  site_pv: false
   page_pv: true
   # Some third-party providers look for different element IDs/classes.
   # Leave blank to keep the default busuanzi IDs (`busuanzi_value_*`).
@@ -1105,7 +1105,7 @@ inject:
     - '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">'
     - '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     - '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">'
-    - '<link rel="stylesheet" href="/css/scroll-expand.css?v=75">'
+    - '<link rel="stylesheet" href="/css/scroll-expand.css?v=76">'
     - '<link rel="stylesheet" href="/css/author-motto.css?v=2">'
     - '<link rel="stylesheet" href="/css/moments.css?v=3">'
     - '<link rel="stylesheet" href="/css/links.css?v=4">'
@@ -1120,6 +1120,9 @@ inject:
     - '<script src="/js/sidebar-merge.js?v=2" defer></script>'
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'
+    - '<link rel="stylesheet" href="/css/site-stats.css?v=1">'
+    - '<script src="/js/site-stats.js?v=1" defer></script>'
+
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'
     - '<script src="/js/search.js?v=1" defer></script>'
@@ -1131,7 +1134,7 @@ inject:
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=6" defer></script>'
     - '<script src="/js/docs.js?v=1" defer></script>'
-    - '<script src="/js/swup-init.js?v=25" defer></script>'
+    - '<script src="/js/swup-init.js?v=26" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'
     - '<script src="/widgets/widgets.js?v=15"></script>'
