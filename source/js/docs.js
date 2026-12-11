@@ -74,7 +74,7 @@
       '<h1 class="docs-title">' + esc(doc.title || doc.slug) + '</h1>' +
       (doc.summary ? '<p class="docs-summary">' + esc(doc.summary) + '</p>' : '') +
       '</header>' +
-      '<article class="docs-article">' + (doc.html || '') + '</article>' +
+      '<article class="docs-article">' + String(doc.html || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '') + '</article>' +
       '</main>'
     )
   }
