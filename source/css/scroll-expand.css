@@ -542,10 +542,7 @@ body {
 
 /* 内容页：卡片改成玻璃片，浮在背景上 */
 html:not(:has(#page-header.full_page)) #recent-posts .recent-post-item,
-html:not(:has(#page-header.full_page)) .card-widget,
-html:not(:has(#page-header.full_page)) #content-inner > #page,
-html:not(:has(#page-header.full_page)) #archive,
-html:not(:has(#page-header.full_page)) #post {
+html:not(:has(#page-header.full_page)) .card-widget {
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.7) !important;
   backdrop-filter: blur(18px) saturate(1.1);
@@ -554,11 +551,30 @@ html:not(:has(#page-header.full_page)) #post {
   box-shadow: 0 12px 34px rgba(4, 6, 12, 0.18);
 }
 
+/* 大块容器不用 backdrop-filter：光标划过时 Chrome 会把模糊层当成独立合成层，
+   重绘跟不上就在缝里留一块淡白的方块。换成略高不透明度的平涂，观感差别很小。 */
+html:not(:has(#page-header.full_page)) #content-inner > #page,
+html:not(:has(#page-header.full_page)) #archive,
+html:not(:has(#page-header.full_page)) #post {
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 12px 34px rgba(4, 6, 12, 0.18);
+}
+
 html[data-theme="dark"]:not(:has(#page-header.full_page)) #recent-posts .recent-post-item,
-html[data-theme="dark"]:not(:has(#page-header.full_page)) .card-widget,
-html[data-theme="dark"]:not(:has(#page-header.full_page)) #content-inner > #page,
-html[data-theme="dark"]:not(:has(#page-header.full_page)) #post {
+html[data-theme="dark"]:not(:has(#page-header.full_page)) .card-widget {
   background: rgba(20, 23, 31, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"]:not(:has(#page-header.full_page)) #content-inner > #page,
+html[data-theme="dark"]:not(:has(#page-header.full_page)) #archive,
+html[data-theme="dark"]:not(:has(#page-header.full_page)) #post {
+  background: rgba(20, 23, 31, 0.84) !important;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
