@@ -13,8 +13,7 @@ const pages = [
   'public/index.html',
   'public/moments/index.html',
   'public/links/index.html',
-  'public/album/index.html',
-  'public/docs/index.html'
+  'public/album/index.html'
 ]
 
 test('关键页面已生成', () => {
@@ -40,13 +39,6 @@ test('友链页有挂载点、样式和申请脚本', () => {
   const html = read('public/links/index.html')
   for (const marker of ['id="links-app"', '/js/links.js', '/css/links.css']) {
     assert.ok(html.includes(marker), `友链页缺少 ${marker}`)
-  }
-})
-
-test('知识库页有挂载点、样式和渲染脚本', () => {
-  const html = read('public/docs/index.html')
-  for (const marker of ['id="docs-app"', '/js/docs.js', '/css/docs.css']) {
-    assert.ok(html.includes(marker), `知识库页缺少 ${marker}`)
   }
 })
 
@@ -81,7 +73,7 @@ test('友链数据是分组数组，链接字段完整', () => {
 
 test('swup 重挂载清单覆盖自定义页面脚本', () => {
   const source = read('source/js/swup-init.js')
-  for (const hook of ['__linksInit', '__momentsInit', '__mottoInit', '__docsInit']) {
+  for (const hook of ['__linksInit', '__momentsInit', '__mottoInit']) {
     assert.ok(source.includes(hook), `swup-init.js 缺少 ${hook}`)
   }
 })

@@ -27,7 +27,6 @@ menu:
     瞬间: /moments/ || fas fa-stream
     留言板: /message/ || fas fa-comment-dots
     心愿墙: /wishes/ || fas fa-gift
-    知识库: /docs/ || fas fa-book-open
     音乐: https://halo.waxen233.top/music || fas fa-music
     相册: https://waxen233.top/album/ || fas fa-images
     小游戏: /play/ || fas fa-gamepad
@@ -1110,7 +1109,6 @@ inject:
     - '<link rel="stylesheet" href="/css/author-motto.css?v=2">'
     - '<link rel="stylesheet" href="/css/moments.css?v=3">'
     - '<link rel="stylesheet" href="/css/links.css?v=4">'
-    - '<link rel="stylesheet" href="/css/docs.css?v=1">'
     - '<link rel="stylesheet" href="/css/player.css?v=7">'
     - '<link rel="preload" as="image" href="/img/hero-poster.jpg">'
     - '<script>(function(){var p=location.pathname;if(p==="/"||/\/index\.html$/.test(p))document.documentElement.classList.add("se-locked")})()</script>'
@@ -1134,7 +1132,6 @@ inject:
     - '<script src="/js/author-motto.js?v=2" defer></script>'
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=6" defer></script>'
-    - '<script src="/js/docs.js?v=2" defer></script>'
     - '<script src="/js/swup-init.js?v=28" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'

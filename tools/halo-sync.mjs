@@ -17,7 +17,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { parseDocument } from 'htmlparser2'
-import { marked } from 'marked'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -34,10 +33,6 @@ const LINKS_API = '/apis/api.link.halo.run/v1alpha1'
 const LINKS_OUT = DRY_RUN
   ? path.join(OUT_DIR, 'links.json')
   : path.join(ROOT, 'source', 'links', 'data.json')
-const DOCS_API = '/apis/api.minidocs.halo.run/v1alpha1'
-const DOCS_OUT = DRY_RUN
-  ? path.join(OUT_DIR, 'docs.json')
-  : path.join(ROOT, 'source', 'docs', 'data.json')
 const EXCLUDE = new Set(
   (process.env.HALO_EXCLUDE ?? 'hello-halo')
     .split(',')
@@ -62,19 +57,6 @@ async function api(pathname) {
   if (!res.ok) {
     const body = await res.text().catch(() => '')
     fail(`${res.status} ${res.statusText} ${url}\n${body.slice(0, 500)}`)
-  }
-  return res.json()
-}
-
-async function apiOptional(pathname) {
-  const url = `${HALO_URL}${pathname}`
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'waxen-halo-sync/1.0' }
-  })
-  if ([401, 403, 404].includes(res.status)) return null
-  if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`${res.status} ${res.statusText} ${url}\n${body.slice(0, 300)}`)
   }
   return res.json()
 }
@@ -227,86 +209,6 @@ async function syncLinks() {
     'utf8'
   )
   log(`友链：${groups.filter((g) => g.links.length).length} 组 / ${total} 条 -> ${path.relative(ROOT, LINKS_OUT)}`)
-  return total
-}
-
-function flattenDocTree(nodes, out = []) {
-  for (const node of Array.isArray(nodes) ? nodes : []) {
-    const slug = node.slug || node.spec?.slug || ''
-    const title = node.title || node.spec?.title || slug
-    if (slug) out.push({ slug, title, summary: node.summary || node.spec?.summary || '' })
-    if (Array.isArray(node.children)) flattenDocTree(node.children, out)
-  }
-  return out
-}
-
-async function syncDocs() {
-  const kbData = await apiOptional(`${DOCS_API}/knowledgebases?size=50`)
-  if (!kbData) {
-    log('知识库：匿名阅读未开启或接口不可用，保留旧数据')
-    return 0
-  }
-
-  const kbs = []
-  const source = Array.isArray(kbData) ? kbData : kbData.items || []
-  for (const kb of source) {
-    const spec = kb.spec || {}
-    if (spec.publicVisible === false) continue
-    const slug = spec.slug || kb.metadata?.name
-    if (!slug) continue
-
-    const tree = await apiOptional(
-      `${DOCS_API}/knowledgebases/${encodeURIComponent(slug)}/tree`
-    )
-    const treeItems = Array.isArray(tree) ? tree : tree?.items || []
-    let flat = flattenDocTree(treeItems)
-    if (!flat.length) {
-      const list = await apiOptional(
-        `${DOCS_API}/knowledgebases/${encodeURIComponent(slug)}/docs?page=1&size=100`
-      )
-      const listItems = Array.isArray(list) ? list : list?.items || []
-      flat = flattenDocTree(listItems)
-    }
-
-    const docs = []
-    for (const node of flat) {
-      const detail = await apiOptional(
-        `${DOCS_API}/knowledgebases/${encodeURIComponent(slug)}/docs/${encodeURIComponent(node.slug)}`
-      )
-      if (!detail) continue
-      const raw = String(detail.spec?.raw || '').trim()
-      if (!raw) continue
-      docs.push({
-        slug: node.slug,
-        title: detail.spec?.title || node.title,
-        summary: detail.spec?.summary || node.summary || '',
-        html: absolutizeHtml(marked.parse(raw))
-      })
-    }
-
-    if (!docs.length) continue
-    kbs.push({
-      name: kb.metadata?.name || slug,
-      slug,
-      displayName: spec.displayName || slug,
-      description: spec.description || '',
-      docs
-    })
-  }
-
-  if (!kbs.length) {
-    log('知识库：没有可同步的公开文档，保留旧数据')
-    return 0
-  }
-
-  await fs.mkdir(path.dirname(DOCS_OUT), { recursive: true })
-  await fs.writeFile(
-    DOCS_OUT,
-    `${JSON.stringify({ updatedAt: new Date().toISOString(), kbs }, null, 2)}\n`,
-    'utf8'
-  )
-  const total = kbs.reduce((sum, kb) => sum + kb.docs.length, 0)
-  log(`知识库：${kbs.length} 个 / ${total} 篇 -> ${path.relative(ROOT, DOCS_OUT)}`)
   return total
 }
 
@@ -630,12 +532,6 @@ async function main() {
     await syncLinks()
   } catch (error) {
     log(`友链同步失败（其他数据已写入，保留旧数据）：${error?.message || error}`)
-  }
-
-  try {
-    await syncDocs()
-  } catch (error) {
-    log(`知识库同步失败（其他数据已写入，保留旧数据）：${error?.message || error}`)
   }
 }
 

@@ -181,7 +181,6 @@
     if (typeof window.__mottoInit === 'function') window.__mottoInit()
     if (typeof window.__momentsInit === 'function') window.__momentsInit()
     if (typeof window.__linksInit === 'function') window.__linksInit()
-    if (typeof window.__docsInit === 'function') window.__docsInit()
     if (typeof window.__game2048Init === 'function') window.__game2048Init()
     if (window.Widgets) {
       document.querySelectorAll('[data-widget]').forEach(function (el) {
