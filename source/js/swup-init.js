@@ -153,6 +153,7 @@
   }
 
   function reinit() {
+    if (typeof window.__game2048Destroy === 'function') window.__game2048Destroy()
     syncNav()
     restoreAside()
 
@@ -182,6 +183,7 @@
     if (typeof window.__linksInit === 'function') window.__linksInit()
     if (typeof window.__docsInit === 'function') window.__docsInit()
     if (typeof window.__goatStatsInit === 'function') window.__goatStatsInit()
+    if (typeof window.__game2048Init === 'function') window.__game2048Init()
     if (window.Widgets) {
       document.querySelectorAll('[data-widget]').forEach(function (el) {
         if (el.dataset.widgetMounted === '1') return

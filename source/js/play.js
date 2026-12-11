@@ -1,0 +1,487 @@
+/* 2048 · 千早爱音同人小游戏
+ * 玩法逻辑参考 Gabriele Cirulli 的 2048（MIT），界面与解锁逻辑为本站自写。
+ */
+(function () {
+  'use strict';
+
+  var SIZE = 4;
+  var KEY_BEST = 'waxen-2048-best';
+  var KEY_UNLOCKED = 'waxen-2048-unlocked';
+  var KEY_STICKERS = 'waxen-2048-stickers';
+
+  var UNLOCKS = [
+    {
+      value: 128,
+      img: '/img/play/unlock/128.jpg',
+      kicker: '128 · 第一张回忆',
+      title: '先别急着否定自己。',
+      text: '她不是最厉害的那个，但她每次都还是站回去了。',
+    },
+    {
+      value: 512,
+      img: '/img/play/unlock/512.jpg',
+      kicker: '512 · 第二张回忆',
+      title: '会搞砸，会放弃，也会把话说得很满。',
+      text: '但她从不真的走开。',
+    },
+    {
+      value: 2048,
+      img: '/img/play/unlock/2048.jpg',
+      kicker: '2048 · 最后的入口',
+      title: '即使迷茫，也要继续前进。',
+      text: '数字叠到这里，爱音站的门就开了。',
+      link: '/anon/',
+    },
+  ];
+
+  var STICKERS = [
+    { value: 32, src: '/img/play/stickers/lost.png', alt: '迷茫' },
+    { value: 64, src: '/img/play/stickers/appear.png', alt: '突然出现' },
+    { value: 128, src: '/img/play/stickers/matcha.png', alt: '喜欢抹茶' },
+    { value: 256, src: '/img/play/stickers/interesting.png', alt: '有趣的女人' },
+  ];
+
+  var activeCleanup = null;
+
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* ignore */ }
+  }
+
+  function init() {
+    var root = document.getElementById('play-2048');
+    if (!root) return;
+
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    var boardEl = document.getElementById('p-board');
+    var scoreEl = document.getElementById('p-score');
+    var bestEl = document.getElementById('p-best');
+    var overlay = document.getElementById('p-overlay');
+    var overlayTitle = document.getElementById('p-overlay-title');
+    var overlayText = document.getElementById('p-overlay-text');
+    var againBtn = document.getElementById('p-again');
+    var newBtn = document.getElementById('p-new');
+    var stickersEl = document.getElementById('p-stickers');
+    var cardsEl = document.getElementById('p-cards');
+    var progressEl = document.getElementById('p-progress');
+    var modal = document.getElementById('p-modal');
+    var modalImg = document.getElementById('p-modal-img');
+    var modalKicker = document.getElementById('p-modal-kicker');
+    var modalTitle = document.getElementById('p-modal-title');
+    var modalText = document.getElementById('p-modal-text');
+    var modalLink = document.getElementById('p-modal-link');
+    var modalClose = document.getElementById('p-modal-close');
+
+    if (!boardEl || !modal) return;
+
+    var unlocked = readJSON(KEY_UNLOCKED, []);
+    var earnedStickers = readJSON(KEY_STICKERS, []);
+    var best = Number(readJSON(KEY_BEST, 0)) || 0;
+
+    var grid = [];
+    var tiles = [];
+    var nextId = 1;
+    var score = 0;
+    var over = false;
+    var paused = false;
+    var timers = new Set();
+    var stickerQueue = [];
+    var stickerBusy = false;
+    var pointerStart = null;
+
+    function wait(fn, ms) {
+      var id = window.setTimeout(function () {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+      return id;
+    }
+
+    function clearTimers() {
+      timers.forEach(function (id) { window.clearTimeout(id); });
+      timers.clear();
+    }
+
+    function emptyGrid() {
+      var g = [];
+      for (var r = 0; r < SIZE; r++) {
+        g.push([null, null, null, null]);
+      }
+      return g;
+    }
+
+    function tileClass(value) {
+      var v = Math.min(value, 4096);
+      return 'p-tile v' + v;
+    }
+
+    function paintTile(tile) {
+      tile.el.className = tileClass(tile.value);
+      tile.el.dataset.digits = String(tile.value).length;
+      tile.el.textContent = String(tile.value);
+      tile.el.style.setProperty('--r', tile.row);
+      tile.el.style.setProperty('--c', tile.col);
+    }
+
+    function createTile(value, row, col, fresh) {
+      var el = document.createElement('div');
+      el.className = 'p-tile';
+      el.style.setProperty('--r', row);
+      el.style.setProperty('--c', col);
+      el.setAttribute('aria-hidden', 'true');
+      boardEl.appendChild(el);
+      var tile = { id: nextId++, value: value, row: row, col: col, el: el, merged: false };
+      paintTile(tile);
+      if (fresh) {
+        el.classList.add('is-new');
+        wait(function () { el.classList.remove('is-new'); }, 220);
+      }
+      tiles.push(tile);
+      return tile;
+    }
+
+    function randomEmpty() {
+      var cells = [];
+      for (var r = 0; r < SIZE; r++) {
+        for (var c = 0; c < SIZE; c++) {
+          if (!grid[r][c]) cells.push([r, c]);
+        }
+      }
+      if (!cells.length) return null;
+      return cells[Math.floor(Math.random() * cells.length)];
+    }
+
+    function addRandomTile() {
+      var cell = randomEmpty();
+      if (!cell) return null;
+      var tile = createTile(Math.random() < 0.9 ? 2 : 4, cell[0], cell[1], true);
+      grid[cell[0]][cell[1]] = tile;
+      return tile;
+    }
+
+    function scorePaint() {
+      scoreEl.textContent = score.toLocaleString('zh-CN');
+      if (score > best) {
+        best = score;
+        try { localStorage.setItem(KEY_BEST, String(best)); } catch (err) { /* ignore */ }
+      }
+      bestEl.textContent = best.toLocaleString('zh-CN');
+    }
+
+    function maxValue() {
+      return tiles.reduce(function (max, tile) { return Math.max(max, tile.value); }, 0);
+    }
+
+    function saveUnlock(value) {
+      if (unlocked.indexOf(value) === -1) unlocked.push(value);
+      writeJSON(KEY_UNLOCKED, unlocked);
+      paintCards();
+    }
+
+    function paintCards() {
+      cardsEl.innerHTML = '';
+      UNLOCKS.forEach(function (item) {
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'p-card' + (unlocked.indexOf(item.value) === -1 ? ' is-locked' : '');
+        card.setAttribute('aria-label', item.value + (unlocked.indexOf(item.value) === -1 ? ' 未解锁' : ' 已解锁'));
+        var img = document.createElement('img');
+        img.src = item.img;
+        img.alt = '';
+        img.loading = 'lazy';
+        var label = document.createElement('span');
+        label.className = 'p-card-label';
+        label.textContent = item.value + (unlocked.indexOf(item.value) === -1 ? ' · 未解锁' : ' · 已解锁');
+        card.appendChild(img);
+        card.appendChild(label);
+        if (unlocked.indexOf(item.value) !== -1) {
+          card.addEventListener('click', function () { showUnlock(item); });
+        } else {
+          card.disabled = true;
+        }
+        cardsEl.appendChild(card);
+      });
+      progressEl.textContent = unlocked.length + ' / ' + UNLOCKS.length;
+    }
+
+    function showUnlock(item) {
+      modalImg.src = item.img;
+      modalImg.alt = item.title;
+      modalKicker.textContent = item.kicker;
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.text;
+      if (item.link) {
+        modalLink.href = item.link;
+        modalLink.hidden = false;
+      } else {
+        modalLink.hidden = true;
+      }
+      modal.hidden = false;
+      paused = true;
+      window.setTimeout(function () { modalClose.focus(); }, 40);
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      paused = false;
+      nextSticker();
+    }
+
+    function checkUnlocks() {
+      var max = maxValue();
+      var pending = UNLOCKS.filter(function (item) {
+        return max >= item.value && unlocked.indexOf(item.value) === -1;
+      });
+      if (pending.length) {
+        var item = pending[pending.length - 1];
+        saveUnlock(item.value);
+        showUnlock(item);
+      }
+      queueStickers(max);
+    }
+
+    function queueStickers(max) {
+      STICKERS.forEach(function (item) {
+        if (max >= item.value && earnedStickers.indexOf(item.value) === -1) {
+          earnedStickers.push(item.value);
+          writeJSON(KEY_STICKERS, earnedStickers);
+          stickerQueue.push(item);
+        }
+      });
+      nextSticker();
+    }
+
+    function nextSticker() {
+      if (stickerBusy || !stickerQueue.length) return;
+      if (!modal.hidden) {
+        wait(nextSticker, 500);
+        return;
+      }
+      stickerBusy = true;
+      var item = stickerQueue.shift();
+      var img = document.createElement('img');
+      img.className = 'p-sticker';
+      img.src = item.src;
+      img.alt = item.alt;
+      var left = 8 + Math.random() * 74;
+      var top = 8 + Math.random() * 54;
+      img.style.left = left + '%';
+      img.style.top = top + '%';
+      img.style.transform = 'rotate(' + (-12 + Math.random() * 20) + 'deg)';
+      stickersEl.appendChild(img);
+      wait(function () {
+        if (img.parentNode) img.parentNode.removeChild(img);
+        stickerBusy = false;
+        nextSticker();
+      }, 2840);
+    }
+
+    function canMove() {
+      if (randomEmpty()) return true;
+      for (var r = 0; r < SIZE; r++) {
+        for (var c = 0; c < SIZE; c++) {
+          var v = grid[r][c] ? grid[r][c].value : 0;
+          if (r + 1 < SIZE && grid[r + 1][c] && grid[r + 1][c].value === v) return true;
+          if (c + 1 < SIZE && grid[r][c + 1] && grid[r][c + 1].value === v) return true;
+        }
+      }
+      return false;
+    }
+
+    function showOver() {
+      over = true;
+      overlayTitle.textContent = '这局到这里了。';
+      overlayText.textContent = '得分 ' + score.toLocaleString('zh-CN') + '，再来一次？';
+      overlay.hidden = false;
+    }
+
+    function shake() {
+      boardEl.classList.remove('is-shake');
+      void boardEl.offsetWidth;
+      boardEl.classList.add('is-shake');
+      wait(function () { boardEl.classList.remove('is-shake'); }, 240);
+    }
+
+    function linePositions(dir, index) {
+      var pos = [];
+      for (var i = 0; i < SIZE; i++) {
+        if (dir === 'left') pos.push([index, i]);
+        else if (dir === 'right') pos.push([index, SIZE - 1 - i]);
+        else if (dir === 'up') pos.push([i, index]);
+        else pos.push([SIZE - 1 - i, index]);
+      }
+      return pos;
+    }
+
+    function move(dir) {
+      if (paused || over) return;
+      var moved = false;
+      var mergedTiles = [];
+      var newGrid = emptyGrid();
+
+      for (var i = 0; i < SIZE; i++) {
+        var pos = linePositions(dir, i);
+        var seq = [];
+        pos.forEach(function (p) {
+          var t = grid[p[0]][p[1]];
+          if (t) { t.merged = false; seq.push(t); }
+        });
+        var result = [];
+        seq.forEach(function (tile) {
+          var last = result[result.length - 1];
+          if (last && last.value === tile.value && !last.merged) {
+            last.value *= 2;
+            last.merged = true;
+            score += last.value;
+            mergedTiles.push(tile);
+            moved = true;
+          } else {
+            result.push(tile);
+          }
+        });
+        result.forEach(function (tile, idx) {
+          var target = pos[idx];
+          if (tile.row !== target[0] || tile.col !== target[1]) moved = true;
+          tile.row = target[0];
+          tile.col = target[1];
+          newGrid[target[0]][target[1]] = tile;
+          paintTile(tile);
+          if (tile.merged) {
+            tile.el.classList.add('is-merged');
+            wait(function () { tile.el.classList.remove('is-merged'); }, 230);
+          }
+        });
+      }
+
+      if (!moved) {
+        shake();
+        return;
+      }
+
+      grid = newGrid;
+      scorePaint();
+      paused = true;
+
+      mergedTiles.forEach(function (tile) {
+        tile.row = -1;
+        tile.col = -1;
+      });
+
+      wait(function () {
+        mergedTiles.forEach(function (tile) {
+          if (tile.el.parentNode) tile.el.parentNode.removeChild(tile.el);
+          var at = tiles.indexOf(tile);
+          if (at !== -1) tiles.splice(at, 1);
+        });
+        addRandomTile();
+        paused = false;
+        checkUnlocks();
+        if (!canMove()) showOver();
+      }, 140);
+    }
+
+    function reset() {
+      clearTimers();
+      tiles.forEach(function (tile) { if (tile.el.parentNode) tile.el.parentNode.removeChild(tile.el); });
+      tiles = [];
+      grid = emptyGrid();
+      score = 0;
+      over = false;
+      paused = false;
+      stickerQueue = [];
+      stickerBusy = false;
+      overlay.hidden = true;
+      modal.hidden = true;
+      scorePaint();
+      addRandomTile();
+      addRandomTile();
+      paintCards();
+    }
+
+    function keyHandler(e) {
+      if (paused) return;
+      var map = {
+        ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+        a: 'left', d: 'right', w: 'up', s: 'down',
+        A: 'left', D: 'right', W: 'up', S: 'down',
+      };
+      var dir = map[e.key];
+      if (!dir) return;
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+      e.preventDefault();
+      move(dir);
+    }
+
+    function pointerDown(e) {
+      if (paused) return;
+      pointerStart = { x: e.clientX, y: e.clientY };
+    }
+
+    function pointerUp(e) {
+      if (!pointerStart || paused) { pointerStart = null; return; }
+      var dx = e.clientX - pointerStart.x;
+      var dy = e.clientY - pointerStart.y;
+      pointerStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+      move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    }
+
+    function modalBackdrop(e) {
+      if (e.target === modal) closeModal();
+    }
+
+    // 静态槽位
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var slot = document.createElement('div');
+        slot.className = 'p-slot';
+        slot.style.setProperty('--r', r);
+        slot.style.setProperty('--c', c);
+        boardEl.appendChild(slot);
+      }
+    }
+
+    boardEl.addEventListener('pointerdown', pointerDown);
+    boardEl.addEventListener('pointerup', pointerUp);
+    boardEl.addEventListener('pointercancel', function () { pointerStart = null; });
+    document.addEventListener('keydown', keyHandler);
+    newBtn.addEventListener('click', reset);
+    againBtn.addEventListener('click', reset);
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', modalBackdrop);
+
+    reset();
+
+    activeCleanup = function () {
+      clearTimers();
+      document.removeEventListener('keydown', keyHandler);
+      modal.removeEventListener('click', modalBackdrop);
+      modal.hidden = true;
+    };
+  }
+
+  window.__game2048Init = init;
+  window.__game2048Destroy = function () {
+    if (activeCleanup) activeCleanup();
+    activeCleanup = null;
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else if (document.getElementById('play-2048')) {
+    init();
+  }
+})();

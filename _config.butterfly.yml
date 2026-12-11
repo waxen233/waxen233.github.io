@@ -30,6 +30,7 @@ menu:
     知识库: /docs/ || fas fa-book-open
     音乐: https://halo.waxen233.top/music || fas fa-music
     相册: https://waxen233.top/album/ || fas fa-images
+    小游戏: /play/ || fas fa-gamepad
   友链: /links/ || fas fa-link
   搜索: /search/ || fas fa-search
   关于: /about/ || fas fa-user
@@ -1121,7 +1122,9 @@ inject:
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'
     - '<link rel="stylesheet" href="/css/site-stats.css?v=1">'
+    - '<link rel="stylesheet" href="/css/play.css?v=1">'
     - '<script src="/js/site-stats.js?v=1" defer></script>'
+    - '<script src="/js/play.js?v=1" defer></script>'
 
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'
@@ -1134,7 +1137,7 @@ inject:
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=6" defer></script>'
     - '<script src="/js/docs.js?v=1" defer></script>'
-    - '<script src="/js/swup-init.js?v=26" defer></script>'
+    - '<script src="/js/swup-init.js?v=27" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'
     - '<script src="/widgets/widgets.js?v=15"></script>'
