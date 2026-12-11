@@ -231,7 +231,7 @@ html.se-locked body {
 @media (max-width: 768px) {
   #nav-menu-btn { display: inline-flex; }
   /* 主题那个三条杠位子不定，关掉，避免出现两个 */
-  #nav #toggle-menu { display: none !important; }
+  #nav #menus #toggle-menu { display: none !important; }
 }
 
 /* ===== 首帧占位 =====

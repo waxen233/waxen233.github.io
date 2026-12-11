@@ -1106,7 +1106,7 @@ inject:
     - '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">'
     - '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
     - '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">'
-    - '<link rel="stylesheet" href="/css/scroll-expand.css?v=71">'
+    - '<link rel="stylesheet" href="/css/scroll-expand.css?v=72">'
     - '<link rel="stylesheet" href="/css/author-motto.css?v=2">'
     - '<link rel="stylesheet" href="/css/moments.css?v=3">'
     - '<link rel="stylesheet" href="/css/links.css?v=4">'
@@ -1137,7 +1137,7 @@ inject:
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'
     - '<script src="/widgets/widgets.js?v=15"></script>'
-    - '<script src="/js/nav-mobile-menu.js?v=1"></script>'
+    - '<script src="/js/nav-mobile-menu.js?v=2"></script>'
     - '<script src="/js/nav-darkmode.js?v=4"></script>'
 # CDN Settings
 # Don't modify the following settings unless you know how they work
