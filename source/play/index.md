@@ -7,7 +7,7 @@ comments: false
 
 <div id="play-2048" class="play-2048">
   <header class="p-kicker">
-    <span>CHIHAYA ANON · 2048</span>
+    <span>CHIHAYA ANON / 2048</span>
     <span class="p-kicker-note">把数字叠到 2048，去见她。</span>
   </header>
 
@@ -45,7 +45,7 @@ comments: false
     </div>
   </div>
 
-  <p class="p-help">方向键 / WASD / 滑动 · 同数相撞会合并</p>
+  <p class="p-help">方向键 / WASD / 滑动，同数相撞会合并</p>
 
   <section class="p-collection" aria-label="回忆收集" hidden>
     <div class="p-collection-head">

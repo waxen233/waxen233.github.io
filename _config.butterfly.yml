@@ -1124,7 +1124,7 @@ inject:
     - '<link rel="stylesheet" href="/css/site-stats.css?v=1">'
     - '<link rel="stylesheet" href="/css/play.css?v=2">'
     - '<script src="/js/site-stats.js?v=1" defer></script>'
-    - '<script src="/js/play.js?v=3" defer></script>'
+    - '<script src="/js/play.js?v=4" defer></script>'
 
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'

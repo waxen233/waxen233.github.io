@@ -1,4 +1,4 @@
-/* 2048 · 千早爱音同人小游戏
+/* 2048 千早爱音同人小游戏
  * 玩法逻辑参考 Gabriele Cirulli 的 2048（MIT），界面与解锁逻辑为本站自写。
  */
 (function () {
@@ -13,21 +13,21 @@
     {
       value: 128,
       img: '/img/play/unlock/128.jpg',
-      kicker: '128 · 第一张回忆',
+      kicker: '128 第一张回忆',
       title: '先别急着否定自己。',
       text: '她不是最厉害的那个，但她每次都还是站回去了。',
     },
     {
       value: 512,
       img: '/img/play/unlock/512.jpg',
-      kicker: '512 · 第二张回忆',
+      kicker: '512 第二张回忆',
       title: '会搞砸，会放弃，也会把话说得很满。',
       text: '但她从不真的走开。',
     },
     {
       value: 2048,
       img: '/img/play/unlock/2048.jpg',
-      kicker: '2048 · 最后的入口',
+      kicker: '2048 最后的入口',
       title: '即使迷茫，也要继续前进。',
       text: '数字叠到这里，爱音站的门就开了。',
       link: '/anon/',
@@ -187,7 +187,7 @@
         if (!over && !paused && !manualPaused && moveCount >= 2 && !toastBusy) {
           var line = ENCOURAGE[encourageIndex % ENCOURAGE.length];
           encourageIndex += 1;
-          enqueueToast({ kicker: 'ANON · 陪着你', text: line });
+          enqueueToast({ kicker: 'ANON 陪着你', text: line });
         }
         if (!over) startEncouragement();
       }, delay);
