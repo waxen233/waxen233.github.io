@@ -221,3 +221,7 @@ npm test
 ## 许可
 
 文章内容采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) 许可协议。代码部分可自由使用。
+
+## 图片
+
+页面里的插画来自网络收集，作者与原始链接记在 [CREDITS.md](CREDITS.md)。作者要求撤图的话，在那里说一声，会直接删。
