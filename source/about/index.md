@@ -111,8 +111,8 @@ date: 2026-11-21 17:35:11
 <div class="tech-group is-open">
 <button class="tech-head" type="button" aria-expanded="true">
 <span class="tech-dot" style="--tech-color:#ff8a5c"></span>
-<span class="tech-label">部署与扩展</span>
-<span class="tech-count">10 项</span>
+<span class="tech-label">部署与域名</span>
+<span class="tech-count">5 项</span>
 <span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
 </button>
 <div class="tech-body"><div class="tech-grid">
@@ -126,20 +126,39 @@ date: 2026-11-21 17:35:11
 <span class="tech-name">waxen233.top</span>
 <span class="tech-desc">自定义域名，证书自动续</span>
 </a>
-<a class="tech-card" href="https://halo.waxen233.top" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
-<i class="fas fa-water"></i>
-<span class="tech-name">Halo 2.27.4</span>
-<span class="tech-desc">心愿墙、瞬间、友链和音乐的数据源</span>
+<a class="tech-card" href="https://caddyserver.com/" target="_blank" rel="noopener" style="--tech-color:#00a5b5">
+<i class="fas fa-shield-halved"></i>
+<span class="tech-name">Caddy</span>
+<span class="tech-desc">反代、TLS 和 iframe 的响应头</span>
 </a>
 <a class="tech-card" href="https://github.com/features/actions" target="_blank" rel="noopener" style="--tech-color:#8b949e">
 <i class="fas fa-code-branch"></i>
 <span class="tech-name">GitHub Actions</span>
 <span class="tech-desc">推送后自动同步 Halo 数据并构建</span>
 </a>
-<a class="tech-card" href="https://caddyserver.com/" target="_blank" rel="noopener" style="--tech-color:#00a5b5">
-<i class="fas fa-shield-halved"></i>
-<span class="tech-name">Caddy</span>
-<span class="tech-desc">反代、TLS 和 iframe 的响应头</span>
+<a class="tech-card" href="https://developer.chrome.com/docs/workbox" target="_blank" rel="noopener" style="--tech-color:#ffa726">
+<i class="fas fa-wifi"></i>
+<span class="tech-name">Workbox 思路的 SW</span>
+<span class="tech-desc">手写 Service Worker，断网能开旧页</span>
+</a>
+</div></div></div>
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#5bd6f0"></span>
+<span class="tech-label">后台与数据</span>
+<span class="tech-count">6 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://halo.waxen233.top" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
+<i class="fas fa-water"></i>
+<span class="tech-name">Halo 2.27.4</span>
+<span class="tech-desc">心愿墙、瞬间、友链和音乐的数据源</span>
+</a>
+<a class="tech-card" href="https://halo.run" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
+<i class="fas fa-puzzle-piece"></i>
+<span class="tech-name">Halo 插件</span>
+<span class="tech-desc">瞬间、友链、网抑云、Steam 游戏库各占一个</span>
 </a>
 <a class="tech-card" href="https://twikoo.js.org/" target="_blank" rel="noopener" style="--tech-color:#7c9cff">
 <i class="fas fa-comment-dots"></i>
@@ -151,36 +170,6 @@ date: 2026-11-21 17:35:11
 <span class="tech-name">GoatCounter</span>
 <span class="tech-desc">访问统计，无 cookie，单个二进制</span>
 </a>
-<a class="tech-card" href="https://developer.chrome.com/docs/workbox" target="_blank" rel="noopener" style="--tech-color:#ffa726">
-<i class="fas fa-wifi"></i>
-<span class="tech-name">Workbox 思路的 SW</span>
-<span class="tech-desc">手写 Service Worker，断网能开旧页</span>
-</a>
-<a class="tech-card" href="https://github.com/waxen233/waxen233.github.io/blob/main/tools/halo-sync.mjs" target="_blank" rel="noopener" style="--tech-color:#34c759">
-<i class="fas fa-arrows-rotate"></i>
-<span class="tech-name">halo-sync.mjs</span>
-<span class="tech-desc">构建前把 Halo 的内容拉成静态 JSON，Hexo 只管渲染</span>
-</a>
-<a class="tech-card" href="https://nodejs.org/api/test.html" target="_blank" rel="noopener" style="--tech-color:#7fb800">
-<i class="fas fa-circle-check"></i>
-<span class="tech-name">node:test</span>
-<span class="tech-desc">构建完跑 10 项冒烟检查，防丢文件、防被套壳</span>
-</a>
-</div></div></div>
-
-<div class="tech-group is-open">
-<button class="tech-head" type="button" aria-expanded="true">
-<span class="tech-dot" style="--tech-color:#5bd6f0"></span>
-<span class="tech-label">后台与数据</span>
-<span class="tech-count">3 项</span>
-<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
-</button>
-<div class="tech-body"><div class="tech-grid">
-<a class="tech-card" href="https://halo.run" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
-<i class="fas fa-puzzle-piece"></i>
-<span class="tech-name">Halo 插件</span>
-<span class="tech-desc">瞬间、友链、网抑云、Steam 游戏库各占一个</span>
-</a>
 <a class="tech-card" href="https://steamcommunity.com/dev" target="_blank" rel="noopener" style="--tech-color:#66c0f4">
 <i class="fas fa-headset"></i>
 <span class="tech-name">Steam Web API</span>
@@ -190,6 +179,25 @@ date: 2026-11-21 17:35:11
 <i class="fas fa-plug"></i>
 <span class="tech-name">MCP Server 1.3.1</span>
 <span class="tech-desc">Halo 官方的工具接口，编辑器和脚本能直接读写后台</span>
+</a>
+</div></div></div>
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#a78bfa"></span>
+<span class="tech-label">构建与检查</span>
+<span class="tech-count">2 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://github.com/waxen233/waxen233.github.io/blob/main/tools/halo-sync.mjs" target="_blank" rel="noopener" style="--tech-color:#34c759">
+<i class="fas fa-arrows-rotate"></i>
+<span class="tech-name">halo-sync.mjs</span>
+<span class="tech-desc">构建前把 Halo 的内容拉成静态 JSON，Hexo 只管渲染</span>
+</a>
+<a class="tech-card" href="https://nodejs.org/api/test.html" target="_blank" rel="noopener" style="--tech-color:#7fb800">
+<i class="fas fa-circle-check"></i>
+<span class="tech-name">node:test</span>
+<span class="tech-desc">构建完跑 10 项冒烟检查，防丢文件、防被套壳</span>
 </a>
 </div></div></div>
 </div>
