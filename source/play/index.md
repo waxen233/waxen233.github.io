@@ -40,7 +40,7 @@ comments: false
       <div class="p-toast-body">
         <p id="p-toast-kicker" class="p-toast-kicker"></p>
         <p id="p-toast-text" class="p-toast-text"></p>
-        <a id="p-toast-link" class="p-toast-link" href="/anon/" hidden>去爱音站看看 →</a>
+        <a id="p-toast-link" class="p-toast-link" href="/anon/" data-no-swup hidden>去爱音站看看 →</a>
       </div>
     </div>
   </div>
@@ -67,7 +67,7 @@ comments: false
       <p id="p-modal-kicker" class="p-modal-kicker">解锁</p>
       <h2 id="p-modal-title" class="p-modal-title"></h2>
       <p id="p-modal-text" class="p-modal-text"></p>
-      <a id="p-modal-link" class="p-modal-link" href="/anon/" hidden>去爱音站看看 →</a>
+      <a id="p-modal-link" class="p-modal-link" href="/anon/" data-no-swup hidden>去爱音站看看 →</a>
     </div>
   </div>
 </div>

@@ -1,0 +1,403 @@
+/* ==========================================================
+   千早爱音站 · 公共样式
+   纸张感的背景 + 一个粉色强调色，其余全靠留白和字号对比。
+   ========================================================== */
+
+:root{
+  --paper:#f6f2ee;      /* 背景：偏暖的纸白 */
+  --paper-2:#efe9e3;    /* 交替区块 */
+  --ink:#171512;        /* 主文字 */
+  --ink-2:#4a453f;      /* 正文 */
+  --muted:#8b8379;      /* 次要文字 */
+  --line:rgba(23,21,18,.12);
+  --accent:#d95f86;     /* 爱音的粉，压暗一档，别太糖果 */
+
+  --rail:220px;         /* 左栏（小标题）宽度 */
+  --pad:clamp(20px,5vw,72px);
+  --maxw:1180px;
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box}
+
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:80px;
+}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+img{display:block;max-width:100%;height:auto}
+
+a{color:inherit;text-decoration:none}
+
+/* ---------- 导航 ---------- */
+
+.nav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:64px;
+  padding:0 var(--pad);
+  background:rgba(246,242,238,.82);
+  backdrop-filter:blur(14px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+
+.nav-logo{
+  font-weight:700;
+  letter-spacing:.04em;
+  font-size:15px;
+}
+
+.nav-links{
+  display:flex;
+  gap:26px;
+  font-size:13.5px;
+  color:var(--ink-2);
+}
+
+.nav-links a{
+  position:relative;
+  padding:4px 0;
+  transition:color .25s var(--ease);
+}
+
+.nav-links a::after{
+  content:"";
+  position:absolute;
+  left:0;bottom:0;
+  width:0;height:1px;
+  background:var(--accent);
+  transition:width .32s var(--ease);
+}
+
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after{width:100%}
+
+/* ---------- 首屏 ---------- */
+
+.hero{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:clamp(24px,4vw,64px);
+  align-items:center;
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:clamp(48px,9vh,110px) var(--pad) clamp(48px,8vh,96px);
+}
+
+.eyebrow{
+  margin:0 0 26px;
+  font-size:12px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+
+.hero-title{
+  margin:0;
+  font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+  font-weight:700;
+  font-size:clamp(30px,4.4vw,58px);
+  line-height:1.34;
+  letter-spacing:.01em;
+}
+
+/* 关键词高亮：用背景渐变画一道淡粉，比 ::after 叠层稳，不会被背景吃掉 */
+.u{
+  white-space:nowrap;
+  background:linear-gradient(transparent 76%, rgba(217,95,134,.3) 76%);
+  background-repeat:no-repeat;
+}
+
+.hero-sub{
+  margin:30px 0 0;
+  max-width:32em;
+  color:var(--ink-2);
+  font-size:15.5px;
+}
+
+.hero-meta{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:38px;
+  font-size:12.5px;
+  letter-spacing:.08em;
+  color:var(--muted);
+}
+
+.dot{
+  width:3px;height:3px;
+  border-radius:50%;
+  background:var(--muted);
+  opacity:.6;
+}
+
+.hero-figure{
+  margin:0;
+  overflow:hidden;
+  border-radius:3px;
+  aspect-ratio:3/4;
+}
+
+.hero-figure img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 30%;
+  transform:scale(1.02);
+  transition:transform 1.2s var(--ease);
+}
+
+.hero-figure:hover img{transform:scale(1.05)}
+
+/* ---------- 区块骨架 ---------- */
+
+.section{
+  padding:clamp(56px,9vh,110px) var(--pad);
+  border-top:1px solid var(--line);
+}
+
+.section-alt{background:var(--paper-2)}
+
+.sec-head{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  max-width:var(--maxw);
+  margin:0 auto clamp(28px,5vh,56px);
+}
+
+.sec-num{
+  margin:0;
+  font-size:12px;
+  letter-spacing:.2em;
+  color:var(--accent);
+}
+
+.sec-title{
+  margin:0;
+  font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+  font-size:clamp(22px,2.6vw,32px);
+  font-weight:700;
+  letter-spacing:.02em;
+}
+
+/* 左栏小标题 + 右栏正文 */
+.two-col{
+  display:grid;
+  grid-template-columns:var(--rail) minmax(0,1fr);
+  gap:clamp(24px,5vw,80px);
+  max-width:var(--maxw);
+  margin:0 auto;
+}
+
+.col-note p{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+.note-small{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+.col-body{max-width:38em}
+
+.lead{
+  font-size:clamp(17px,1.5vw,20px);
+  line-height:1.85;
+  color:var(--ink);
+}
+
+.col-body p{margin:0 0 1.1em;color:var(--ink-2)}
+.muted{color:var(--muted);font-size:14.5px}
+
+/* ---------- 理由列表 ---------- */
+
+.reasons{
+  list-style:none;
+  margin:0;padding:0;
+  max-width:38em;
+  counter-reset:r;
+}
+
+.reasons li{
+  position:relative;
+  padding:26px 0 26px 46px;
+  border-top:1px solid var(--line);
+  counter-increment:r;
+}
+
+.reasons li:first-child{border-top:0;padding-top:0}
+
+.reasons li::before{
+  content:counter(r,decimal-leading-zero);
+  position:absolute;
+  left:0;top:26px;
+  font-size:12px;
+  letter-spacing:.1em;
+  color:var(--muted);
+  transition:color .3s var(--ease);
+}
+
+.reasons li:first-child::before{top:0}
+
+.reasons li:hover::before{color:var(--accent)}
+
+.reasons h3{
+  margin:0 0 8px;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+
+.reasons p{
+  margin:0;
+  font-size:15px;
+  color:var(--ink-2);
+}
+
+/* ---------- 图片墙 ---------- */
+/* 用多栏而不是 grid：图片高低不一，多栏能各自贴合，不会留灰底空洞 */
+
+.grid-photos{
+  column-count:3;
+  column-gap:clamp(10px,1.4vw,18px);
+}
+
+.ph{
+  margin:0 0 clamp(10px,1.4vw,18px);
+  break-inside:avoid;
+  overflow:hidden;
+}
+
+.ph img{
+  width:100%;
+  height:auto;
+  transition:transform .9s var(--ease);
+}
+
+.ph:hover img{transform:scale(1.04)}
+
+.ph figcaption{
+  display:flex;
+  gap:8px;
+  align-items:baseline;
+  padding:8px 0 2px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+.ph figcaption span{
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--accent);
+}
+
+/* ---------- 台词占位 ---------- */
+
+.quote-empty{
+  border:1px dashed rgba(23,21,18,.22);
+  border-radius:4px;
+  padding:clamp(26px,4vw,44px);
+  background:rgba(255,255,255,.4);
+}
+
+.qe-title{
+  margin:0 0 12px;
+  font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+  font-size:20px;
+  color:var(--ink);
+}
+
+.qe-text{margin:0 0 16px;font-size:15px;color:var(--ink-2)}
+
+.qe-hint{
+  margin:0;
+  font-size:12.5px;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+
+/* ---------- 页脚 ---------- */
+
+.foot{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  align-items:center;
+  justify-content:space-between;
+  padding:34px var(--pad) 46px;
+  border-top:1px solid var(--line);
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+.foot p{margin:0}
+
+.totop{
+  transition:color .25s var(--ease);
+}
+.totop:hover{color:var(--accent)}
+
+/* ---------- 滚动进场 ---------- */
+
+.reveal{
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+
+.reveal.in{
+  opacity:1;
+  transform:none;
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width:900px){
+  .hero{
+    grid-template-columns:1fr;
+    padding-top:36px;
+  }
+  .hero-figure{
+    order:-1;
+    aspect-ratio:4/3;
+  }
+  .hero-figure img{object-position:50% 26%}
+
+  .two-col{
+    grid-template-columns:1fr;
+    gap:22px;
+  }
+  .col-note{
+    display:flex;
+    gap:14px;
+    align-items:baseline;
+    flex-wrap:wrap;
+  }
+  .col-note p{margin:0}
+
+  .grid-photos{column-count:2}
+}
+
+@media (max-width:560px){
+  .nav-links{gap:16px;font-size:12.5px}
+  .nav-links a:nth-child(4){display:none}   /* 名台词先收起，省得挤 */
+  .grid-photos{column-count:1}
+}
+
+/* 系统关了动画也别把动效全关死，只把幅度收小 */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{transform:none;transition-duration:.35s}
+  .ph img,.hero-figure img{transition-duration:.2s}
+}

@@ -90,3 +90,9 @@ test('第一方脚本语法可解析', () => {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' })
   }
 })
+
+test('爱音站是独立静态页，没有被套上博客外壳', () => {
+  const html = read('public/anon/index.html')
+  assert.ok(html.includes('src="img/img-01-dc7a61a91940.jpg"'), '爱音站图片应走相对路径 img/')
+  assert.ok(!html.includes('body-wrap'), '爱音站被 Hexo 当成页面渲染了，检查 _config.yml 的 skip_render')
+})
