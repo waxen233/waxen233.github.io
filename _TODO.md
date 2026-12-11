@@ -19,8 +19,7 @@
 - 改 `scroll-expand.css` / `scroll-expand.js` / `widgets.js` 后**必须递增 `_config.butterfly.yml` 里的 `?v=`**，
   改完用 `grep -o "scroll-expand[^\"]*" public/index.html` 验证（今天踩过两次：css 一直停在 v=17）
 - 本地预览：`npx hexo server --port 4026`，页面带 `?r=版本号` 绕过页面级缓存
-- 部署：`npx hexo deploy` 有时能直推，失败时用
-  `cd /i/blog/.deploy_git && git -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 push origin HEAD:main`
+- 部署：只推源码，Actions 负责构建与发布（`git push origin HEAD:main`）。网络不稳时加 `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20` 并重试；`public/` 与 `.deploy_git/` 都已弃用
 - 本会话里 browser 的 `clip` 截图常返回黑图，核对优先用整页截图
 
 ## 2026-12-09 新方向：Halo 当后台，Hexo 当展示层
@@ -44,4 +43,5 @@
 
 ## 2026-12-11 收尾提醒
 
-- [ ] 等所有任务做完后，回头更新这两项：`.gitignore`（已编辑）和 `_interview/二面复盘.md`（已编辑，+254 行），确保写的是最终状态
+- [x] `.gitignore` 收尾（2026-12-12）：已删掉 `.deploy*/`，`_interview/`、`.env`、`.tmp/` 保留
+- [ ] `_interview/二面复盘.md` 收尾：仍是本地文件（被 `.gitignore` 忽略），内容由你自己定稿，我不碰

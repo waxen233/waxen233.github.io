@@ -5,7 +5,6 @@
   "scripts": {
     "build": "hexo generate",
     "clean": "hexo clean",
-    "deploy": "hexo deploy",
     "server": "hexo server",
     "test": "node --test test/*.test.mjs",
     "test:smoke": "node --test test/smoke.test.mjs",
