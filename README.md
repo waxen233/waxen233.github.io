@@ -220,7 +220,11 @@ npm test
 
 ## 许可
 
-文章内容采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) 许可协议。代码部分可自由使用。
+分两种，别混着用：
+
+- 代码（`source/js`、`source/css`、`_widgets/`、`tools/`、`test/`）用 [MIT](LICENSE)，随便拿走，保留版权声明即可。
+- 文章正文用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)，署名、非商用、同样方式共享。
+- 页面里的插画不在上面两条里，版权归原作者，明细见 [CREDITS.md](CREDITS.md)。
 
 ## 图片
 

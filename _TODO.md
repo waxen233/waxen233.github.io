@@ -45,3 +45,8 @@
 
 - [x] `.gitignore` 收尾（2026-12-12）：已删掉 `.deploy*/`，`_interview/`、`.env`、`.tmp/` 保留
 - [ ] `_interview/二面复盘.md` 收尾：仍是本地文件（被 `.gitignore` 忽略），内容由你自己定稿，我不碰
+## 需要人工做的（2026-12-12 记）
+
+- [ ] 上传社交预览图：仓库 Settings → Social preview → Edit，选 `D:\Deepseekharness工作区1\social-preview.jpg`。这一步没有 API，只能网页点。
+- [ ] `CREDITS.md` 的作者与来源两栏还空着，等想起来了补；补完把状态改成「已标注」。
+- [ ] favicon 还是爱音的图标（`/img/anon-icon.png`），站名改成「Waxen の余白」之后和标签页对不上，要不要换由你定。
