@@ -42,7 +42,7 @@ date: 2026-11-21 17:35:11
 <button class="tech-head" type="button" aria-expanded="true">
 <span class="tech-dot" style="--tech-color:#ffb454"></span>
 <span class="tech-label">内容与排版</span>
-<span class="tech-count">3 项</span>
+<span class="tech-count">4 项</span>
 <span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
 </button>
 <div class="tech-body"><div class="tech-grid">
@@ -61,13 +61,18 @@ date: 2026-11-21 17:35:11
 <span class="tech-name">Zen Maru Gothic</span>
 <span class="tech-desc">标题、导航、按钮用的圆体</span>
 </a>
+<a class="tech-card" href="https://fontawesome.com" target="_blank" rel="noopener" style="--tech-color:#528dd7">
+<i class="fas fa-icons"></i>
+<span class="tech-name">FontAwesome 7.3.1</span>
+<span class="tech-desc">站点图标全用它，jsDelivr 分发</span>
+</a>
 </div></div></div>
 
 <div class="tech-group is-open">
 <button class="tech-head" type="button" aria-expanded="true">
 <span class="tech-dot" style="--tech-color:#6ba8ff"></span>
 <span class="tech-label">体验与动效</span>
-<span class="tech-count">4 项</span>
+<span class="tech-count">6 项</span>
 <span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
 </button>
 <div class="tech-body"><div class="tech-grid">
@@ -91,13 +96,23 @@ date: 2026-11-21 17:35:11
 <span class="tech-name">MiniSearch</span>
 <span class="tech-desc">搜 12 KB 的倒排索引，全在本地跑</span>
 </a>
+<a class="tech-card" href="https://hitokoto.cn" target="_blank" rel="noopener" style="--tech-color:#8a7cff">
+<i class="fas fa-quote-right"></i>
+<span class="tech-name">一言 hitokoto</span>
+<span class="tech-desc">拾句的句子来源，先攒一批再慢慢换</span>
+</a>
+<a class="tech-card" href="https://open-meteo.com" target="_blank" rel="noopener" style="--tech-color:#00a3ff">
+<i class="fas fa-cloud-sun"></i>
+<span class="tech-name">Open-Meteo</span>
+<span class="tech-desc">此刻卡片的天气，免费接口，不用注册</span>
+</a>
 </div></div></div>
 
 <div class="tech-group is-open">
 <button class="tech-head" type="button" aria-expanded="true">
 <span class="tech-dot" style="--tech-color:#ff8a5c"></span>
 <span class="tech-label">部署与扩展</span>
-<span class="tech-count">8 项</span>
+<span class="tech-count">10 项</span>
 <span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
 </button>
 <div class="tech-body"><div class="tech-grid">
@@ -140,6 +155,41 @@ date: 2026-11-21 17:35:11
 <i class="fas fa-wifi"></i>
 <span class="tech-name">Workbox 思路的 SW</span>
 <span class="tech-desc">手写 Service Worker，断网能开旧页</span>
+</a>
+<a class="tech-card" href="https://github.com/waxen233/waxen233.github.io/blob/main/tools/halo-sync.mjs" target="_blank" rel="noopener" style="--tech-color:#34c759">
+<i class="fas fa-arrows-rotate"></i>
+<span class="tech-name">halo-sync.mjs</span>
+<span class="tech-desc">构建前把 Halo 的内容拉成静态 JSON，Hexo 只管渲染</span>
+</a>
+<a class="tech-card" href="https://nodejs.org/api/test.html" target="_blank" rel="noopener" style="--tech-color:#7fb800">
+<i class="fas fa-circle-check"></i>
+<span class="tech-name">node:test</span>
+<span class="tech-desc">构建完跑 10 项冒烟检查，防丢文件、防被套壳</span>
+</a>
+</div></div></div>
+
+<div class="tech-group is-open">
+<button class="tech-head" type="button" aria-expanded="true">
+<span class="tech-dot" style="--tech-color:#5bd6f0"></span>
+<span class="tech-label">后台与数据</span>
+<span class="tech-count">3 项</span>
+<span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
+</button>
+<div class="tech-body"><div class="tech-grid">
+<a class="tech-card" href="https://halo.run" target="_blank" rel="noopener" style="--tech-color:#4a90e2">
+<i class="fas fa-puzzle-piece"></i>
+<span class="tech-name">Halo 插件</span>
+<span class="tech-desc">瞬间、友链、网抑云、Steam 游戏库各占一个</span>
+</a>
+<a class="tech-card" href="https://steamcommunity.com/dev" target="_blank" rel="noopener" style="--tech-color:#66c0f4">
+<i class="fas fa-headset"></i>
+<span class="tech-name">Steam Web API</span>
+<span class="tech-desc">游戏时长和封面由它提供，不抓网页</span>
+</a>
+<a class="tech-card" href="https://modelcontextprotocol.io" target="_blank" rel="noopener" style="--tech-color:#8b5cf6">
+<i class="fas fa-plug"></i>
+<span class="tech-name">MCP Server 1.3.1</span>
+<span class="tech-desc">Halo 官方的工具接口，编辑器和脚本能直接读写后台</span>
 </a>
 </div></div></div>
 </div>
