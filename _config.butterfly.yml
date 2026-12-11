@@ -466,8 +466,8 @@ wordcount:
 
 # Busuanzi count for PV / UV in site
 busuanzi:
-  site_uv: false
-  site_pv: false
+  site_uv: true
+  site_pv: true
   page_pv: true
   # Some third-party providers look for different element IDs/classes.
   # Leave blank to keep the default busuanzi IDs (`busuanzi_value_*`).
@@ -1121,9 +1121,7 @@ inject:
     - '<script src="/js/sidebar-merge.js?v=2" defer></script>'
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'
-    - '<link rel="stylesheet" href="/css/site-stats.css?v=1">'
     - '<link rel="stylesheet" href="/css/play.css?v=2">'
-    - '<script src="/js/site-stats.js?v=1" defer></script>'
     - '<script src="/js/play.js?v=4" defer></script>'
 
     - '<script src="/js/about-tech.js?v=1" defer></script>'
@@ -1137,7 +1135,7 @@ inject:
     - '<script src="/js/moments.js?v=1" defer></script>'
     - '<script src="/js/links.js?v=6" defer></script>'
     - '<script src="/js/docs.js?v=1" defer></script>'
-    - '<script src="/js/swup-init.js?v=27" defer></script>'
+    - '<script src="/js/swup-init.js?v=28" defer></script>'
     - '<script src="/js/player.js?v=21" defer></script>'
     - '<script src="/js/album-window.js?v=4" defer></script>'
     - '<script src="/widgets/widgets.js?v=15"></script>'
