@@ -189,6 +189,51 @@ html.se-locked body {
   pointer-events: none;
 }
 
+/* ===== 手机端的菜单按钮 =====
+   主题自带的 #toggle-menu 只在 #nav.hide-menu 状态下出现，宽屏判断稍有偏差就整条消失，
+   这里自己放一个固定的三条杠：一直显示在手机宽度，点击时交给主题的开关去开侧栏。 */
+#nav-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--font-color, #4c4948);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+#nav-menu-btn span {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: background-color 0.2s ease;
+}
+#nav-menu-btn span::before,
+#nav-menu-btn span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+#nav-menu-btn span::before { top: -6px; }
+#nav-menu-btn span::after { top: 6px; }
+#nav-menu-btn:hover { background-color: rgba(160, 160, 160, 0.14); }
+
+@media (max-width: 768px) {
+  #nav-menu-btn { display: inline-flex; }
+  /* 主题那个三条杠位子不定，关掉，避免出现两个 */
+  #nav #toggle-menu { display: none !important; }
+}
+
 /* ===== 首帧占位 =====
    #se-frame 是 scroll-expand.js 动态建的，脚本跑起来之前那块是小黑洞。
    这里先用一张 fixed 的海报把它垫住，JS 建好真框后立刻移除。 */
