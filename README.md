@@ -4,6 +4,8 @@
 
 站点由两部分组成：Hexo 生成的静态页面托管在 GitHub Pages；评论、瞬间、心愿墙、相册、游戏库这些后台服务跑在一台香港服务器上，用子域名接入。
 
+其中 `_widgets/`（React 挂载器）和 `tools/halo-sync.mjs`（Halo 内容同步）是独立的零件，换个站也能用，见 [可以拿走的部分](#可以拿走的部分)。
+
 ## 目录
 
 - [功能](#功能)
@@ -14,6 +16,7 @@
 - [目录结构](#目录结构)
 - [自定义脚本](#自定义脚本)
 - [内嵌 React 组件](#内嵌-react-组件)
+- [可以拿走的部分](#可以拿走的部分)
 - [测试](#测试)
 - [许可](#许可)
 
@@ -158,6 +161,51 @@ cp dist/widgets.js ../source/widgets/widgets.js
 - 当前组件：`album`（相册无限封面流）、`demo`（占位示例）。
 - 修改组件后必须递增 `_config.butterfly.yml` 里的 `widgets.js?v=N`，否则 GitHub Pages 缓存会让浏览器继续用旧产物。
 - Vite 的 lib 模式不会自动替换 `process.env.NODE_ENV`，`_widgets/vite.config.ts` 里已显式 `define`，否则浏览器会报 `process is not defined`。
+
+## 可以拿走的部分
+
+这个仓库里有两块东西跟「Waxen 的博客」本身无关，换一个站也能直接用。
+
+### React 挂载器（`_widgets/`）
+
+解决的问题：静态站点只想用一个 React 组件（比如一个相册），不想为了它把整站迁到 Next.js 或 Astro。
+
+- 依赖：`react` 19、`react-dom` 19、`vite` 8、`typescript`，见 `_widgets/package.json`
+- 拿走：复制整个 `_widgets/` 目录，`npm install && npm run build`，产物 `dist/widgets.js` 放进任意外链可访问的静态目录
+- 挂载：页面里写 `<div data-widget="名字" data-props='{"k":"v"}'></div>`，脚本扫描 `[data-widget]` 并 `createRoot`；`data-props` 是可选 JSON
+- 注册：组件加进 `_widgets/src/index.tsx` 的 `registry`，键名就是 `data-widget` 的值
+
+加一个组件只要三步：
+
+```tsx
+// 1. _widgets/src/components/Hello.tsx
+export default function Hello({ name = 'world' }: { name?: string }) {
+  return <p style={{ font: '16px system-ui' }}>hello {name}</p>
+}
+
+// 2. _widgets/src/index.tsx
+import Hello from './components/Hello'
+const registry = { album: Album, demo: Demo, hello: Hello }
+```
+
+```html
+<!-- 3. 页面里挂载 -->
+<div data-widget="hello" data-props='{"name":"waxen"}'></div>
+```
+
+已知限制：`source/js/swup-init.js` 里那段「换页后重新扫描挂载点」是给 swup 用的，不用 swup 的站要删掉；组件样式必须写在组件内部，否则会污染全站；带定时器或事件监听的组件，卸载时自己清。
+
+### Halo 同步器（`tools/halo-sync.mjs`）
+
+解决的问题：Hexo 当展示层、Halo 当后台时，让构建前把内容拉成静态文件，线上保持纯静态，不依赖 Halo 在线。
+
+- 依赖：Node 20+，`htmlparser2`（目前由 `hexo-renderer-*` 间接带上，独立使用时要在自己的 `package.json` 里显式安装）
+- 运行：`HALO_URL=https://你的halo地址 node tools/halo-sync.mjs`
+- `--dry-run` 写到 `.tmp/halo-sync-preview`，不碰正式目录；`HALO_EXCLUDE=slug1,slug2` 排除指定文章
+- 产出三份：`source/_posts/halo/*.md`（文章，HTML 转 Markdown）、`source/moments/data.json`（瞬间）、`source/links/data.json`（友链）
+- 只读 Halo 的公开接口，不需要 token；草稿、私密、已删除的内容不会被拉下来
+
+换一个后端也行：把 `HALO_URL` 指向任何提供同样 API 形状的服务，或者照这四百行改掉 endpoint 里的路径。
 
 ## 测试
 
