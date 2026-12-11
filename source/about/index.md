@@ -134,7 +134,7 @@ date: 2026-11-21 17:35:11
 <a class="tech-card" href="https://github.com/features/actions" target="_blank" rel="noopener" style="--tech-color:#8b949e">
 <i class="fas fa-code-branch"></i>
 <span class="tech-name">GitHub Actions</span>
-<span class="tech-desc">推送后自动同步 Halo 数据并构建</span>
+<span class="tech-desc">推送后拉 Halo 数据、构建并发布</span>
 </a>
 <a class="tech-card" href="https://developer.chrome.com/docs/workbox" target="_blank" rel="noopener" style="--tech-color:#ffa726">
 <i class="fas fa-wifi"></i>

@@ -2,7 +2,7 @@
 
 个人博客的源码与构建产物，线上地址 [https://waxen233.top](https://waxen233.top)。
 
-站点由两部分组成：Hexo 生成的静态页面托管在 GitHub Pages；评论、心愿墙、访问统计运行在一台香港服务器上，通过子域名接入。
+站点由两部分组成：Hexo 生成的静态页面托管在 GitHub Pages；评论、瞬间、心愿墙、相册、游戏库这些后台服务跑在一台香港服务器上，用子域名接入。
 
 ## 目录
 
@@ -13,18 +13,24 @@
 - [构建与部署](#构建与部署)
 - [目录结构](#目录结构)
 - [自定义脚本](#自定义脚本)
+- [内嵌 React 组件](#内嵌-react-组件)
+- [测试](#测试)
 - [许可](#许可)
 
 ## 功能
 
-- Markdown 写作，提交后自动构建
+- Markdown 写作，推送到 main 后自动构建并发布
 - 首屏视频背景，点击展开进入正文，滚动时背景虚化
 - 基于 swup 的无刷新页面切换，播放器与侧栏状态保持
 - 站内全文搜索，索引在构建时生成，查询在浏览器本地完成
 - Service Worker 离线缓存，断网可访问已读页面
-- 文章评论（Twikoo）、心愿墙（Halo）、访问统计（GoatCounter）
-- 深浅色主题、RSS 与站点地图
+- 文章评论（Twikoo）、心愿墙（Halo）、留言板、访问统计（GoatCounter）
+- 深浅色主题，RSS 与站点地图
 - 相册页：React 无限封面流，独立全屏页面
+- 小游戏页 `/play/`：棋盘、计分与键位全在本地跑
+- 千早爱音介绍页 `/anon/`：独立静态页，不套主题外壳
+- 游戏库：Steam 时长与封面，数据来自 Steam Web API，由 Halo 插件渲染
+- 导航「发现」下聚合瞬间、留言板、心愿墙、音乐、相册、游戏库
 
 ## 技术栈
 
@@ -32,18 +38,22 @@
 | --- | --- |
 | 静态生成 | Hexo 8.1.2，主题 Butterfly 5.7.2 |
 | 正文排版 | 霞鹜文楷 Screen，经 jsDelivr 按需加载分片 |
-| 标题与代码 | Zen Maru Gothic、JetBrains Mono |
+| 标题、代码与图标 | Zen Maru Gothic、JetBrains Mono、FontAwesome 7.3.1 |
 | 页面交互 | swup 4.10，自研滚动缓动与首屏展开 |
 | 站内搜索 | MiniSearch |
+| 站内小部件 | 一言 hitokoto（语录）、Open-Meteo（天气） |
 | 页面组件 | React 19 + Vite 8（独立 `_widgets` 工程，IIFE 产物） |
 | 托管与网关 | GitHub Pages，Caddy（TLS 与反向代理） |
 | 服务端 | Halo 2.27.4、Twikoo 2.0.20、GoatCounter、SillyTavern |
+| 游戏数据 | Steam Web API，配合 Halo 的 Steam 游戏管理插件 |
+| 后台接口 | Halo MCP Server 1.3.1，编辑器和脚本能直接读写内容 |
+| 构建检查 | node:test，10 项构建产物冒烟 |
+| 持续集成 | GitHub Actions，推送到 main 触发，另有 30 分钟定时 |
 
 ## 环境要求
 
-- Node.js 18 及以上
+- Node.js 20（与 CI 一致，18 以上本地也能跑）
 - npm 9 及以上
-- 如需部署到自有服务器，另需 Git 与可访问 GitHub 的网络环境
 
 ## 本地开发
 
@@ -58,22 +68,18 @@ npx hexo server
 
 ## 构建与部署
 
-```bash
-npx hexo clean
-npx hexo generate
-npx hexo deploy
-```
+推送到 `main` 就够，剩下的由 GitHub Actions 完成：
 
-`hexo deploy` 将 `public/` 推送到 `main` 分支。若直连 GitHub 失败，可在 `.deploy_git` 目录手动推送：
+1. `actions/checkout` 拉仓库，Node 20 + `npm ci`
+2. `node tools/halo-sync.mjs`：把 Halo 的文章拉成本地静态 JSON，`HALO_EXCLUDE=hello-halo` 挡掉示例文章
+3. `node tools/halo-ncm-sync.mjs`：同步网抑云歌单，失败不阻断构建
+4. `npx hexo clean && npx hexo generate`
+5. `npm test`：构建产物冒烟，失败即停止发布
+6. 打包并发布到 GitHub Pages
 
-```bash
-cd .deploy_git
-git -c http.proxy=http://127.0.0.1:7897 \
-    -c https.proxy=http://127.0.0.1:7897 \
-    push origin HEAD:main
-```
+工作流另有一条 `schedule`（每 30 分钟），用来跟上 Halo 那边的新内容；也可以在 Actions 页面手动 dispatch。
 
-注意 `hexo deploy` 只推送 `public/`，仓库根目录的 `README.md` 需单独提交，否则不会随站点一起更新。
+仓库不再使用 `hexo deploy`：`public/` 在 `.gitignore` 里，构建产物不提交，只有源文件和配置进版本库。
 
 ## 目录结构
 
@@ -81,7 +87,9 @@ git -c http.proxy=http://127.0.0.1:7897 \
 ├── _config.yml              # Hexo 主配置
 ├── _config.butterfly.yml    # 主题配置、注入的样式与脚本
 ├── scripts/                 # 构建期钩子（搜索索引生成）
-├── _widgets/               # React 组件工程（Vite library，不参与 Hexo 生成）
+├── _widgets/                # React 组件工程（Vite library，不参与 Hexo 生成）
+├── tools/                   # 构建前同步：Halo 内容、歌单、统计、封面
+├── test/                    # 构建产物冒烟测试
 ├── source/
 │   ├── _posts/              # 文章
 │   ├── css/                 # 全站自定义样式
@@ -92,21 +100,29 @@ git -c http.proxy=http://127.0.0.1:7897 \
 │   ├── moments/             # 瞬间页与 data.json
 │   ├── links/               # 友链页与 data.json
 │   ├── album/               # React 相册入口
+│   ├── anon/                # 千早爱音独立页，skip_render 不套主题
+│   ├── play/                # 小游戏页
+│   ├── widgets/             # React 组件产物
+│   ├── sw.js                # Service Worker
 │   └── about|privacy|...    # 独立页面
 └── themes/                  # 主题（取自 npm 包）
 ```
 
+`source/anon/` 的源文件不在这个仓库里：它在本地单独维护，用一条同步脚本改写图片路径后写进 `source/anon/`。直接改这个目录，下次同步会被覆盖。
+
 ## 自定义脚本
 
-`source/js` 下共十六个文件，均为原生实现，无打包与框架依赖（`swup.umd.js`、`minisearch.umd.js` 是第三方运行时）。
+`source/js` 下共二十个文件，除 `swup.umd.js`、`swup-preload.umd.js`、`minisearch.umd.js` 三个第三方运行时外，都是原生实现，无打包与框架依赖。
 
 | 文件 | 职责 |
 | --- | --- |
 | `scroll-expand.js` | 首屏小窗展开为全屏，进入站点时锁定滚动 |
 | `swup-init.js` | 无刷新换页、导航栏迁移、页面切换进度条 |
 | `player.js` | 左下角音乐播放器 |
+| `player-demo.js` | 播放器样式演示页 |
 | `sidebar-merge.js` | 侧栏卡片合并 |
 | `nav-darkmode.js` | 深浅色主题切换 |
+| `nav-mobile-menu.js` | 手机端三条杠菜单按钮 |
 | `aside-widgets.js` | 「此刻」天气问候与「拾句」语录卡片 |
 | `card-tags.js` | 文章卡片右下角标签 |
 | `about-tech.js` | 关于页技术栈折叠面板 |
@@ -114,9 +130,11 @@ git -c http.proxy=http://127.0.0.1:7897 \
 | `moments.js` | Halo 瞬间页渲染 |
 | `links.js` | 友链展示与友链申请表单 |
 | `album-window.js` | 相册入口整页跳转 |
+| `play.js` | 小游戏页的棋盘、计分与按键 |
 | `search.js` | 站内搜索 |
 | `pwa.js` | 注册 Service Worker |
 | `swup.umd.js` | swup 运行时 |
+| `swup-preload.umd.js` | swup 预加载运行时 |
 | `minisearch.umd.js` | MiniSearch 运行时 |
 
 样式集中在 `source/css/scroll-expand.css`，按页面区块分段组织。
@@ -150,7 +168,7 @@ npx hexo generate
 npm test
 ```
 
-覆盖关键页面是否存在、挂载点与脚本是否注入、瞬间/友链 JSON 结构，以及第一方脚本的语法。GitHub Actions 在 `hexo generate` 后执行，失败会阻止部署。
+覆盖关键页面是否存在、挂载点与脚本是否注入、瞬间/友链 JSON 结构，以及第一方脚本的语法。目前十项，GitHub Actions 在 `hexo generate` 后执行，失败会阻止部署。
 
 ## 许可
 
