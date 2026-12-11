@@ -73,9 +73,10 @@
     var overlayText = document.getElementById('p-overlay-text');
     var againBtn = document.getElementById('p-again');
     var newBtn = document.getElementById('p-new');
+    var pauseBtn = document.getElementById('p-pause');
     var stickersEl = document.getElementById('p-stickers');
     var cardsEl = document.getElementById('p-cards');
-    var progressEl = document.getElementById('p-progress');
+    var collectionEl = root.querySelector('.p-collection');
     var modal = document.getElementById('p-modal');
     var modalImg = document.getElementById('p-modal-img');
     var modalKicker = document.getElementById('p-modal-kicker');
@@ -83,8 +84,13 @@
     var modalText = document.getElementById('p-modal-text');
     var modalLink = document.getElementById('p-modal-link');
     var modalClose = document.getElementById('p-modal-close');
+    var toast = document.getElementById('p-toast');
+    var toastImg = document.getElementById('p-toast-img');
+    var toastKicker = document.getElementById('p-toast-kicker');
+    var toastText = document.getElementById('p-toast-text');
+    var toastLink = document.getElementById('p-toast-link');
 
-    if (!boardEl || !modal) return;
+    if (!boardEl || !modal || !toast) return;
 
     var unlocked = readJSON(KEY_UNLOCKED, []);
     var earnedStickers = readJSON(KEY_STICKERS, []);
@@ -96,10 +102,28 @@
     var score = 0;
     var over = false;
     var paused = false;
+    var manualPaused = false;
     var timers = new Set();
     var stickerQueue = [];
     var stickerBusy = false;
     var pointerStart = null;
+    var toastQueue = [];
+    var toastBusy = false;
+    var toastHideId = null;
+    var encourageTimer = null;
+    var encourageIndex = 0;
+    var moveCount = 0;
+
+    var ENCOURAGE = [
+      '别急，先把眼前这一格看好。',
+      '这一步有点犹豫呢，要相信自己。',
+      '没关系，迷路也算在前进。',
+      '我在旁边看着哦，继续。',
+      '再撑一下，就快合上了。',
+      '累了就眨眨眼，棋盘不会跑。',
+      '你刚才那一下，挺帅的。',
+      '不要停下来啊，前面还有光。',
+    ];
 
     function wait(fn, ms) {
       var id = window.setTimeout(function () {
@@ -113,6 +137,56 @@
     function clearTimers() {
       timers.forEach(function (id) { window.clearTimeout(id); });
       timers.clear();
+    }
+
+    function enqueueToast(item) {
+      toastQueue.push(item);
+      pumpToast();
+    }
+
+    function pumpToast() {
+      if (toastBusy || !toastQueue.length) return;
+      toastBusy = true;
+      var item = toastQueue.shift();
+      if (item.img) {
+        toastImg.src = item.img;
+        toastImg.alt = item.alt || '';
+        toastImg.hidden = false;
+      } else {
+        toastImg.hidden = true;
+        toastImg.removeAttribute('src');
+      }
+      toastKicker.textContent = item.kicker || '';
+      toastText.textContent = item.text || '';
+      if (item.link) {
+        toastLink.href = item.link;
+        toastLink.hidden = false;
+      } else {
+        toastLink.hidden = true;
+      }
+      toast.hidden = false;
+      if (toastHideId) window.clearTimeout(toastHideId);
+      toastHideId = wait(function () { hideToast(); }, item.link ? 7000 : 4600);
+    }
+
+    function hideToast() {
+      if (toastHideId) {
+        window.clearTimeout(toastHideId);
+        toastHideId = null;
+      }
+      toast.hidden = true;
+      toastBusy = false;
+      if (toastQueue.length) wait(pumpToast, 300);
+    }
+
+    function startEncouragement() {
+      if (encourageTimer) window.clearInterval(encourageTimer);
+      encourageTimer = window.setInterval(function () {
+        if (over || paused || manualPaused || moveCount < 2 || toastBusy) return;
+        var line = ENCOURAGE[encourageIndex % ENCOURAGE.length];
+        encourageIndex += 1;
+        enqueueToast({ kicker: 'ANON · 陪着你', text: line });
+      }, 24000);
     }
 
     function emptyGrid() {
@@ -193,31 +267,28 @@
 
     function paintCards() {
       cardsEl.innerHTML = '';
-      UNLOCKS.forEach(function (item) {
+      var owned = UNLOCKS.filter(function (item) { return unlocked.indexOf(item.value) !== -1; });
+      if (collectionEl) collectionEl.hidden = owned.length === 0;
+      owned.forEach(function (item) {
         var card = document.createElement('button');
         card.type = 'button';
-        card.className = 'p-card' + (unlocked.indexOf(item.value) === -1 ? ' is-locked' : '');
-        card.setAttribute('aria-label', item.value + (unlocked.indexOf(item.value) === -1 ? ' 未解锁' : ' 已解锁'));
+        card.className = 'p-card';
+        card.setAttribute('aria-label', String(item.value));
         var img = document.createElement('img');
         img.src = item.img;
         img.alt = '';
         img.loading = 'lazy';
         var label = document.createElement('span');
         label.className = 'p-card-label';
-        label.textContent = item.value + (unlocked.indexOf(item.value) === -1 ? ' · 未解锁' : ' · 已解锁');
+        label.textContent = String(item.value);
         card.appendChild(img);
         card.appendChild(label);
-        if (unlocked.indexOf(item.value) !== -1) {
-          card.addEventListener('click', function () { showUnlock(item); });
-        } else {
-          card.disabled = true;
-        }
+        card.addEventListener('click', function () { showUnlockModal(item); });
         cardsEl.appendChild(card);
       });
-      progressEl.textContent = unlocked.length + ' / ' + UNLOCKS.length;
     }
 
-    function showUnlock(item) {
+    function showUnlockModal(item) {
       modalImg.src = item.img;
       modalImg.alt = item.title;
       modalKicker.textContent = item.kicker;
@@ -237,7 +308,6 @@
     function closeModal() {
       modal.hidden = true;
       paused = false;
-      nextSticker();
     }
 
     function checkUnlocks() {
@@ -245,11 +315,15 @@
       var pending = UNLOCKS.filter(function (item) {
         return max >= item.value && unlocked.indexOf(item.value) === -1;
       });
-      if (pending.length) {
-        var item = pending[pending.length - 1];
+      pending.forEach(function (item) {
         saveUnlock(item.value);
-        showUnlock(item);
-      }
+        enqueueToast({
+          img: item.img,
+          kicker: item.kicker,
+          text: item.title + ' ' + item.text,
+          link: item.link,
+        });
+      });
       queueStickers(max);
     }
 
@@ -258,35 +332,14 @@
         if (max >= item.value && earnedStickers.indexOf(item.value) === -1) {
           earnedStickers.push(item.value);
           writeJSON(KEY_STICKERS, earnedStickers);
-          stickerQueue.push(item);
+          enqueueToast({
+            img: item.src,
+            alt: item.alt,
+            kicker: '小贴纸',
+            text: '「' + item.alt + '」贴纸到手。',
+          });
         }
       });
-      nextSticker();
-    }
-
-    function nextSticker() {
-      if (stickerBusy || !stickerQueue.length) return;
-      if (!modal.hidden) {
-        wait(nextSticker, 500);
-        return;
-      }
-      stickerBusy = true;
-      var item = stickerQueue.shift();
-      var img = document.createElement('img');
-      img.className = 'p-sticker';
-      img.src = item.src;
-      img.alt = item.alt;
-      var left = 8 + Math.random() * 74;
-      var top = 8 + Math.random() * 54;
-      img.style.left = left + '%';
-      img.style.top = top + '%';
-      img.style.transform = 'rotate(' + (-12 + Math.random() * 20) + 'deg)';
-      stickersEl.appendChild(img);
-      wait(function () {
-        if (img.parentNode) img.parentNode.removeChild(img);
-        stickerBusy = false;
-        nextSticker();
-      }, 2840);
     }
 
     function canMove() {
@@ -327,7 +380,7 @@
     }
 
     function move(dir) {
-      if (paused || over) return;
+      if (paused || over || manualPaused) return;
       var moved = false;
       var mergedTiles = [];
       var newGrid = emptyGrid();
@@ -373,6 +426,7 @@
 
       grid = newGrid;
       scorePaint();
+      moveCount += 1;
       paused = true;
 
       mergedTiles.forEach(function (tile) {
@@ -393,6 +447,13 @@
       }, 140);
     }
 
+    function togglePause() {
+      manualPaused = !manualPaused;
+      pointerStart = null;
+      pauseBtn.textContent = manualPaused ? '继续' : '暂停';
+      pauseBtn.setAttribute('aria-pressed', manualPaused ? 'true' : 'false');
+    }
+
     function reset() {
       clearTimers();
       tiles.forEach(function (tile) { if (tile.el.parentNode) tile.el.parentNode.removeChild(tile.el); });
@@ -401,18 +462,27 @@
       score = 0;
       over = false;
       paused = false;
+      manualPaused = false;
+      pauseBtn.textContent = '暂停';
+      pauseBtn.setAttribute('aria-pressed', 'false');
       stickerQueue = [];
       stickerBusy = false;
+      toastQueue = [];
+      toastBusy = false;
+      moveCount = 0;
+      if (toastHideId) { window.clearTimeout(toastHideId); toastHideId = null; }
+      toast.hidden = true;
       overlay.hidden = true;
       modal.hidden = true;
       scorePaint();
       addRandomTile();
       addRandomTile();
       paintCards();
+      startEncouragement();
     }
 
     function keyHandler(e) {
-      if (paused) return;
+      if (paused || manualPaused) return;
       var map = {
         ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
         a: 'left', d: 'right', w: 'up', s: 'down',
@@ -426,12 +496,12 @@
     }
 
     function pointerDown(e) {
-      if (paused) return;
+      if (paused || manualPaused) return;
       pointerStart = { x: e.clientX, y: e.clientY };
     }
 
     function pointerUp(e) {
-      if (!pointerStart || paused) { pointerStart = null; return; }
+      if (!pointerStart || paused || manualPaused) { pointerStart = null; return; }
       var dx = e.clientX - pointerStart.x;
       var dy = e.clientY - pointerStart.y;
       pointerStart = null;
@@ -459,17 +529,23 @@
     boardEl.addEventListener('pointercancel', function () { pointerStart = null; });
     document.addEventListener('keydown', keyHandler);
     newBtn.addEventListener('click', reset);
+    pauseBtn.addEventListener('click', togglePause);
     againBtn.addEventListener('click', reset);
     modalClose.addEventListener('click', closeModal);
     modal.addEventListener('click', modalBackdrop);
 
     reset();
 
+
     activeCleanup = function () {
       clearTimers();
+      if (encourageTimer) window.clearInterval(encourageTimer);
+      encourageTimer = null;
       document.removeEventListener('keydown', keyHandler);
+      pauseBtn.removeEventListener('click', togglePause);
       modal.removeEventListener('click', modalBackdrop);
       modal.hidden = true;
+      toast.hidden = true;
     };
   }
 

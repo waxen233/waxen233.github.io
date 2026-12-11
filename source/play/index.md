@@ -12,7 +12,7 @@ comments: false
   </header>
 
   <h1 class="p-title">即使迷茫，<br>也要继续前进。</h1>
-  <p class="p-lead">方向键、WASD，或者直接在棋盘上滑。128 / 512 / 2048 各留了一张图和一句话。</p>
+  <p class="p-lead">方向键、WASD，或者直接在棋盘上滑。</p>
 
   <div class="p-toolbar">
     <div class="p-score">
@@ -24,6 +24,7 @@ comments: false
       <strong id="p-best">0</strong>
     </div>
     <button type="button" id="p-new" class="p-new">新游戏</button>
+    <button type="button" id="p-pause" class="p-pause" aria-pressed="false">暂停</button>
   </div>
 
   <div class="p-stage">
@@ -34,14 +35,21 @@ comments: false
       <button type="button" id="p-again" class="p-again">再来一局</button>
     </div>
     <div id="p-stickers" class="p-stickers" aria-hidden="true"></div>
+    <div id="p-toast" class="p-toast" hidden aria-live="polite">
+      <img id="p-toast-img" class="p-toast-img" alt="" hidden>
+      <div class="p-toast-body">
+        <p id="p-toast-kicker" class="p-toast-kicker"></p>
+        <p id="p-toast-text" class="p-toast-text"></p>
+        <a id="p-toast-link" class="p-toast-link" href="/anon/" hidden>去爱音站看看 →</a>
+      </div>
+    </div>
   </div>
 
   <p class="p-help">方向键 / WASD / 滑动 · 同数相撞会合并</p>
 
-  <section class="p-collection" aria-label="回忆收集">
+  <section class="p-collection" aria-label="回忆收集" hidden>
     <div class="p-collection-head">
       <span>回忆</span>
-      <span id="p-progress">0 / 3</span>
     </div>
     <div id="p-cards" class="p-cards"></div>
   </section>

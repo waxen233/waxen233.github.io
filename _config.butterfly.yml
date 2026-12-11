@@ -1122,9 +1122,9 @@ inject:
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'
     - '<link rel="stylesheet" href="/css/site-stats.css?v=1">'
-    - '<link rel="stylesheet" href="/css/play.css?v=1">'
+    - '<link rel="stylesheet" href="/css/play.css?v=2">'
     - '<script src="/js/site-stats.js?v=1" defer></script>'
-    - '<script src="/js/play.js?v=1" defer></script>'
+    - '<script src="/js/play.js?v=2" defer></script>'
 
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'
