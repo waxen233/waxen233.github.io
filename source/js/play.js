@@ -180,13 +180,17 @@
     }
 
     function startEncouragement() {
-      if (encourageTimer) window.clearInterval(encourageTimer);
-      encourageTimer = window.setInterval(function () {
-        if (over || paused || manualPaused || moveCount < 2 || toastBusy) return;
-        var line = ENCOURAGE[encourageIndex % ENCOURAGE.length];
-        encourageIndex += 1;
-        enqueueToast({ kicker: 'ANON · 陪着你', text: line });
-      }, 24000);
+      if (encourageTimer) window.clearTimeout(encourageTimer);
+      var gaps = [24, 60, 76, 45];
+      var delay = gaps[Math.floor(Math.random() * gaps.length)] * 1000;
+      encourageTimer = window.setTimeout(function () {
+        if (!over && !paused && !manualPaused && moveCount >= 2 && !toastBusy) {
+          var line = ENCOURAGE[encourageIndex % ENCOURAGE.length];
+          encourageIndex += 1;
+          enqueueToast({ kicker: 'ANON · 陪着你', text: line });
+        }
+        if (!over) startEncouragement();
+      }, delay);
     }
 
     function emptyGrid() {
@@ -539,7 +543,7 @@
 
     activeCleanup = function () {
       clearTimers();
-      if (encourageTimer) window.clearInterval(encourageTimer);
+      if (encourageTimer) window.clearTimeout(encourageTimer);
       encourageTimer = null;
       document.removeEventListener('keydown', keyHandler);
       pauseBtn.removeEventListener('click', togglePause);
