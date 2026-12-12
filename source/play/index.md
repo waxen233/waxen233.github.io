@@ -59,6 +59,11 @@ comments: false
     </div>
     <ol class="p-rank-list" id="p-rank-list"></ol>
     <p class="p-rank-empty" id="p-rank-empty">还没有人上榜。</p>
+    <div class="p-rank-pager" id="p-rank-pager" hidden>
+      <button type="button" id="p-rank-prev" class="p-rank-btn">上一页</button>
+      <span class="p-rank-page" id="p-rank-page">第 1 页</span>
+      <button type="button" id="p-rank-next" class="p-rank-btn">下一页</button>
+    </div>
   </section>
 
   <section class="p-collection" aria-label="回忆收集" hidden>

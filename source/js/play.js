@@ -95,6 +95,10 @@
     var rankEl = document.getElementById('p-rank');
     var rankList = document.getElementById('p-rank-list');
     var rankEmpty = document.getElementById('p-rank-empty');
+    var rankPager = document.getElementById('p-rank-pager');
+    var rankPageEl = document.getElementById('p-rank-page');
+    var rankPrev = document.getElementById('p-rank-prev');
+    var rankNext = document.getElementById('p-rank-next');
     var submitBox = document.getElementById('p-submit');
     var nameInput = document.getElementById('p-name');
     var sendBtn = document.getElementById('p-send');
@@ -378,13 +382,25 @@
 
     /* ---- 排行榜 ---- */
 
+    var rankPage = 1;
+    var rankSize = 10;
+    var rankTotal = 0;
+    var rankMine = '';
+
     function rankUrl(path) {
       return RANK_API ? RANK_API.replace(/\/$/, '') + path : '';
     }
 
-    function paintRank(rows, mine) {
+    function paintRank(rows, mine, total, page) {
       if (!rankEl || !rankList) return;
+      rankTotal = typeof total === 'number' ? total : (rows || []).length;
+      rankSize = Math.max(1, rankSize || 10);
+      var pages = Math.max(1, Math.ceil(rankTotal / rankSize));
+      rankPage = Math.min(Math.max(1, page || rankPage), pages);
+      rankMine = mine || '';
+
       rankList.textContent = '';
+      var offset = (rankPage - 1) * rankSize;
       (rows || []).forEach(function (row, i) {
         var li = document.createElement('li');
         li.className = 'p-rank-row';
@@ -393,7 +409,7 @@
         }
         var no = document.createElement('span');
         no.className = 'p-rank-no';
-        no.textContent = String(i + 1).padStart(2, '0');
+        no.textContent = String(offset + i + 1).padStart(2, '0');
         var name = document.createElement('span');
         name.className = 'p-rank-name';
         name.textContent = row.name;
@@ -405,18 +421,39 @@
         li.appendChild(sc);
         rankList.appendChild(li);
       });
+
       if (rankEmpty) rankEmpty.hidden = !!(rows && rows.length);
+      if (rankPager) {
+        rankPager.hidden = pages <= 1;
+        if (rankPageEl) rankPageEl.textContent = '第 ' + rankPage + ' / ' + pages + ' 页';
+        if (rankPrev) rankPrev.disabled = rankPage <= 1;
+        if (rankNext) rankNext.disabled = rankPage >= pages;
+      }
       rankEl.hidden = false;
     }
 
-    function loadRank(mine) {
+    function loadRank(mine, page) {
       if (!RANK_API || !rankList) return;
-      fetch(rankUrl('/top'), { cache: 'no-store' })
+      var target = Math.max(1, page || 1);
+      fetch(rankUrl('/top?page=' + target + '&size=' + rankSize), { cache: 'no-store' })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          if (data && Array.isArray(data.board)) paintRank(data.board, mine);
+          if (data && Array.isArray(data.board)) {
+            paintRank(data.board, mine, data.total, data.page);
+          }
         })
         .catch(function () { /* 榜拉不到就不显示，不影响玩 */ });
+    }
+
+    if (rankPrev) {
+      rankPrev.addEventListener('click', function () {
+        if (rankPage > 1) loadRank(rankMine, rankPage - 1);
+      });
+    }
+    if (rankNext) {
+      rankNext.addEventListener('click', function () {
+        loadRank(rankMine, rankPage + 1);
+      });
     }
 
     function readySubmit() {
@@ -467,7 +504,7 @@
             submitNote.textContent = '上榜了，第 ' + res.data.rank + ' 名，最高 ' + Number(res.data.best).toLocaleString('zh-CN') + '。';
             submitNote.hidden = false;
           }
-          loadRank(name);
+          loadRank(name, 1);
         })
         .catch(function () {
           sendBtn.disabled = false;

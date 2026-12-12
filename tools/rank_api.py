@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """2048 排行榜接口，单文件无依赖。
 
-GET  /rank-api/top     前 10
-POST /rank-api/score   {"name": "...", "score": 2048}
+GET  /rank-api/top?page=1&size=10   榜单，默认前 10
+POST /rank-api/score                 {"name": "...", "score": 2048}
 
 数据存在同目录 board.json，服务自身不需要数据库。
 规则：>=128 分、<=10000000；昵称 12 字内，只允许中英文数字与空格下划线短横线；
-同昵称留最高；同 IP 每分钟 3 次；榜保留前 100。
+同昵称留最高；同 IP 每分钟 3 次、每小时 20 次；榜保留前 100。
 """
 import json
 import os
@@ -22,11 +22,13 @@ NAME_MAX = 12
 MIN_SCORE = 128
 MAX_SCORE = 10000000
 KEEP = 100
-RATE = 3
+PER_MINUTE = 3
+PER_HOUR = 20
+PAGE_SIZE = 10
 NAME_RE = re.compile(r"^[\u4e00-\u9fa5A-Za-z0-9 _\-]+$")
 
 lock = threading.Lock()
-hits = {}
+hits = {}  # ip -> [提交时间戳]
 
 
 def load_board():
@@ -97,10 +99,30 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path.split("?")[0].rstrip("/").endswith("/top"):
+        path, _, query = self.path.partition("?")
+        if path.rstrip("/").endswith("/top"):
+            params = dict(
+                part.split("=", 1) for part in query.split("&") if "=" in part
+            )
+            try:
+                page = max(1, int(params.get("page", 1)))
+            except Exception:
+                page = 1
+            try:
+                size = int(params.get("size", PAGE_SIZE))
+            except Exception:
+                size = PAGE_SIZE
+            size = max(1, min(size, 20))
             with lock:
                 rows = load_board()
-            self._send({"board": rows[:10]})
+            total = len(rows)
+            start = (page - 1) * size
+            self._send({
+                "board": rows[start:start + size],
+                "total": total,
+                "page": page,
+                "size": size,
+            })
             return
         self._send({"ok": False, "error": "not_found"}, 404)
 
@@ -111,13 +133,19 @@ class Handler(BaseHTTPRequestHandler):
 
         ip = self.headers.get("X-Real-IP") or self.headers.get("X-Forwarded-For") or self.client_address[0]
         ip = ip.split(",")[0].strip()
-        minute = int(time.time() // 60)
-        key = f"{ip}:{minute}"
+        now = time.time()
         with lock:
-            if hits.get(key, 0) >= RATE:
+            stamps = [t for t in hits.get(ip, []) if now - t < 3600]
+            if sum(1 for t in stamps if now - t < 60) >= PER_MINUTE:
+                hits[ip] = stamps
                 self._send({"ok": False, "error": "rate_limited"}, 429)
                 return
-            hits[key] = hits.get(key, 0) + 1
+            if len(stamps) >= PER_HOUR:
+                hits[ip] = stamps
+                self._send({"ok": False, "error": "rate_limited_hour"}, 429)
+                return
+            stamps.append(now)
+            hits[ip] = stamps
             if len(hits) > 5000:
                 hits.clear()
 
