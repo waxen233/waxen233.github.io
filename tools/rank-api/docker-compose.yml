@@ -1,0 +1,13 @@
+services:
+  rank-api:
+    build: .
+    image: rank-api:latest
+    container_name: rank-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8788:8788"
+    environment:
+      RANK_ORIGINS: "https://example.com,http://localhost:8080"
+      RANK_MIN_SCORE: "128"
+    volumes:
+      - ./data:/data

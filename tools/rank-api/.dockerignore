@@ -1,0 +1,5 @@
+board.json
+*.json
+data/
+__pycache__/
+*.pyc

@@ -3,8 +3,8 @@
 # 用法：bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/waxen233/waxen233.github.io@main/tools/rank-api-bootstrap.sh)"
 set -euo pipefail
 
-SRC1="https://cdn.jsdelivr.net/gh/waxen233/waxen233.github.io@main/tools/rank_api.py"
-SRC2="https://raw.githubusercontent.com/waxen233/waxen233.github.io/main/tools/rank_api.py"
+SRC1="https://cdn.jsdelivr.net/gh/waxen233/waxen233.github.io@main/tools/rank-api/rank_api.py"
+SRC2="https://raw.githubusercontent.com/waxen233/waxen233.github.io/main/tools/rank-api/rank_api.py"
 
 mkdir -p /opt/rank-api
 echo "== 取接口文件"
@@ -30,6 +30,9 @@ After=network.target
 Type=simple
 User=rankapi
 WorkingDirectory=/opt/rank-api
+Environment=RANK_ORIGINS=https://waxen233.top,http://127.0.0.1:4194,http://localhost:4000
+Environment=RANK_BOARD=/opt/rank-api/board.json
+Environment=RANK_PORT=8788
 ExecStart=/usr/bin/python3 /opt/rank-api/rank_api.py
 Restart=always
 RestartSec=3
