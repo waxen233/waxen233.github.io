@@ -90,6 +90,3 @@ comments: false
     </div>
   </div>
 </div>
-
-<link rel="stylesheet" href="/css/play.css?v=6">
-<script src="/js/play.js?v=7" defer></script>

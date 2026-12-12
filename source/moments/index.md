@@ -7,6 +7,3 @@ comments: false
 <div id="moments-app" class="moments-app" data-loaded="0">
   <div class="moments-loading">正在读取…</div>
 </div>
-
-<link rel="stylesheet" href="/css/moments.css?v=4">
-<script src="/js/moments.js?v=2" defer></script>

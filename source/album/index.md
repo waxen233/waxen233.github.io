@@ -23,8 +23,6 @@ date: 2026-12-09 22:00:00
 </head>
 <body>
 <div id="album-root" data-widget="album"></div>
-
-<script src="/widgets/widgets.js?v=16" defer></script>
 <script src="/widgets/widgets.js?v=14"></script>
 </body>
 </html>
