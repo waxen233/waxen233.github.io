@@ -127,13 +127,31 @@
   color: #fff;
 }
 
+.play-2048 {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 昵称输入框要能正常选中 */
+.play-2048 input,
+.play-2048 textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .play-2048 .p-stage {
   position: relative;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .play-2048 .p-board {
   position: relative;
+  -webkit-user-select: none;
+  user-select: none;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
