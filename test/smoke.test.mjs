@@ -22,10 +22,13 @@ test('关键页面已生成', () => {
   }
 })
 
-test('首页注入了核心脚本', () => {
+test('首页注入了核心脚本，但不再加载页级资源', () => {
   const html = read('public/index.html')
-  for (const asset of ['/js/scroll-expand.js', '/js/swup-init.js', '/widgets/widgets.js']) {
+  for (const asset of ['/js/scroll-expand.js', '/js/swup-init.js']) {
     assert.ok(html.includes(asset), `首页缺少 ${asset}`)
+  }
+  for (const heavy of ['/widgets/widgets.js', '/js/play.js', '/js/moments.js', '/js/links.js', 'twikoo']) {
+    assert.ok(!html.includes(heavy), `首页不该再加载 ${heavy}`)
   }
 })
 
@@ -45,6 +48,7 @@ test('友链页有挂载点、样式和申请脚本', () => {
 test('相册页是独立挂载的 React 页面', () => {
   const html = read('public/album/index.html')
   assert.ok(html.includes('data-widget="album"'), '相册页缺少 data-widget="album"')
+  assert.ok(html.includes('/widgets/widgets.js'), '相册页缺少 widgets.js')
   assert.ok(html.includes('/widgets/widgets.js'), '相册页缺少 widgets.js')
 })
 
