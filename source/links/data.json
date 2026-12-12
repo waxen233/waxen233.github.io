@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-11T14:22:55.693Z",
-  "total": 1,
+  "updatedAt": "2026-12-12T05:50:23.628Z",
+  "total": 2,
   "groups": [
     {
       "name": "link-group-a0ryeur4",
@@ -14,6 +14,14 @@
           "description": "软件开发 · 玩机折腾 · 技术随手记",
           "group": "link-group-a0ryeur4",
           "priority": 1
+        },
+        {
+          "name": "番茄主理人",
+          "url": "https://blog.fqzrl.top/",
+          "logo": "https://q1.qlogo.cn/g?b=qq&nk=20447289&s=640",
+          "description": "躬身入局，心为主理，行有尺度，自持本心。",
+          "group": "link-group-a0ryeur4",
+          "priority": 2
         }
       ]
     }
