@@ -12,7 +12,7 @@ date: 2026-12-09 22:00:00
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
 <meta name="robots" content="noindex">
-<title>相册 | Waxenの余白</title>
+<title>相册 | waxenのblog</title>
 <link rel="icon" href="/img/anon-icon.png">
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #05070b; overflow: hidden; }
