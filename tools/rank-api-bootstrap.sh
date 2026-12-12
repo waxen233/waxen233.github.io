@@ -44,6 +44,9 @@ sleep 1
 
 echo "== 给 Caddy 加 /rank-api/*"
 cp /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.bak-$(date +%s)"
+if grep -q '/rank-api' /etc/caddy/Caddyfile; then
+  echo "caddy: /rank-api 已经有反向代理，跳过"
+else
 python3 - <<'PATCH'
 path = '/etc/caddy/Caddyfile'
 src = open(path, encoding='utf-8').read()
@@ -78,6 +81,7 @@ open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print('caddy: 已写入')
 PATCH
 
+fi
 caddy validate --config /etc/caddy/Caddyfile
 systemctl reload caddy
 sleep 2
