@@ -59,6 +59,11 @@ comments: false
     </div>
     <ol class="p-rank-list" id="p-rank-list"></ol>
     <p class="p-rank-empty" id="p-rank-empty">还没有人上榜。</p>
+    <div class="p-rank-submit" id="p-rank-submit" hidden>
+      <input id="p-rank-name" class="p-name" type="text" maxlength="12" placeholder="留个名字" autocomplete="off">
+      <button type="button" id="p-rank-send" class="p-send">把这一局记上去</button>
+    </div>
+    <p class="p-submit-note" id="p-rank-note-msg" hidden></p>
     <div class="p-rank-pager" id="p-rank-pager" hidden>
       <button type="button" id="p-rank-prev" class="p-rank-btn">上一页</button>
       <span class="p-rank-page" id="p-rank-page">第 1 页</span>

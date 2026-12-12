@@ -1120,8 +1120,8 @@ inject:
     - '<script src="/js/sidebar-merge.js?v=2" defer></script>'
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'
-    - '<link rel="stylesheet" href="/css/play.css?v=6">'
-    - '<script src="/js/play.js?v=6" defer></script>'
+    - '<link rel="stylesheet" href="/css/play.css?v=7">'
+    - '<script src="/js/play.js?v=8" defer></script>'
 
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'

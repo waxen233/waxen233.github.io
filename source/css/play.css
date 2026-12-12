@@ -676,6 +676,17 @@ html[data-theme="dark"] .play-2048 .p-toast-link { color: #f0a7bd; }
 
 html[data-theme="dark"] .play-2048 .p-rank { border-top-color: rgba(255, 255, 255, 0.1); }
 html[data-theme="dark"] .play-2048 .p-rank-row { border-bottom-color: rgba(255, 255, 255, 0.08); }
+.play-2048 .p-rank-submit {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.play-2048 .p-rank-submit .p-name {
+  flex: 1 1 160px;
+}
+
 .play-2048 .p-rank-pager {
   display: flex;
   align-items: center;
