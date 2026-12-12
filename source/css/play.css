@@ -550,3 +550,116 @@ html[data-theme="dark"] .play-2048 .p-toast-link { color: #f0a7bd; }
 }
 
 .play-2048 .p-toast-link[hidden] { display: none; }
+
+/* 排行榜 */
+.play-2048 .p-rank {
+  margin: 26px 0 0;
+  padding: 18px 20px 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.play-2048 .p-rank-note {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--p-muted);
+}
+
+.play-2048 .p-rank-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.play-2048 .p-rank-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.07);
+}
+
+.play-2048 .p-rank-row:last-child { border-bottom: 0; }
+
+.play-2048 .p-rank-no {
+  width: 22px;
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--p-muted);
+}
+
+.play-2048 .p-rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--p-ink);
+}
+
+.play-2048 .p-rank-score {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  color: var(--p-pink-deep, #b4456c);
+}
+
+.play-2048 .p-rank-row.is-me .p-rank-name { font-weight: 700; }
+
+.play-2048 .p-rank-empty {
+  margin: 10px 0 6px;
+  font-size: 13px;
+  color: var(--p-muted);
+}
+
+/* 上榜 */
+.play-2048 .p-submit {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.play-2048 .p-submit[hidden],
+.play-2048 .p-submit-note[hidden] { display: none; }
+
+.play-2048 .p-name {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--p-ink);
+  font-size: 14px;
+}
+
+.play-2048 .p-send {
+  flex: none;
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--p-pink, #d95f86);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.play-2048 .p-send[disabled] { opacity: 0.55; cursor: default; }
+
+.play-2048 .p-submit-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--p-muted);
+}
+
+html[data-theme="dark"] .play-2048 .p-rank { border-top-color: rgba(255, 255, 255, 0.1); }
+html[data-theme="dark"] .play-2048 .p-rank-row { border-bottom-color: rgba(255, 255, 255, 0.08); }
+html[data-theme="dark"] .play-2048 .p-name {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4e9ee;
+}

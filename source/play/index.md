@@ -33,6 +33,11 @@ comments: false
       <p id="p-overlay-title">这局到这里了。</p>
       <p id="p-overlay-text">再来一次，或者先看看已经解锁的东西。</p>
       <button type="button" id="p-again" class="p-again">再来一局</button>
+      <div class="p-submit" id="p-submit" hidden>
+        <input id="p-name" class="p-name" type="text" maxlength="12" placeholder="留个名字" autocomplete="off">
+        <button type="button" id="p-send" class="p-send">上榜</button>
+      </div>
+      <p class="p-submit-note" id="p-submit-note" hidden></p>
     </div>
     <div id="p-stickers" class="p-stickers" aria-hidden="true"></div>
     <div id="p-toast" class="p-toast" hidden aria-live="polite">
@@ -46,6 +51,15 @@ comments: false
   </div>
 
   <p class="p-help">方向键 / WASD / 滑动，同数相撞会合并</p>
+
+  <section class="p-rank" id="p-rank" hidden aria-label="排行榜">
+    <div class="p-collection-head">
+      <span>排行榜</span>
+      <span class="p-rank-note" id="p-rank-note">前 10 名</span>
+    </div>
+    <ol class="p-rank-list" id="p-rank-list"></ol>
+    <p class="p-rank-empty" id="p-rank-empty">还没有人上榜。</p>
+  </section>
 
   <section class="p-collection" aria-label="回忆收集" hidden>
     <div class="p-collection-head">

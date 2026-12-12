@@ -8,6 +8,9 @@
   var KEY_BEST = 'waxen-2048-best';
   var KEY_UNLOCKED = 'waxen-2048-unlocked';
   var KEY_STICKERS = 'waxen-2048-stickers';
+  var KEY_NAME = 'waxen-2048-name';
+  var RANK_API = 'https://halo.waxen233.top/rank-api'; // 排行榜地址，留空则整个上榜入口不出现
+  var RANK_MIN = 128;
 
   var UNLOCKS = [
     {
@@ -89,6 +92,13 @@
     var toastKicker = document.getElementById('p-toast-kicker');
     var toastText = document.getElementById('p-toast-text');
     var toastLink = document.getElementById('p-toast-link');
+    var rankEl = document.getElementById('p-rank');
+    var rankList = document.getElementById('p-rank-list');
+    var rankEmpty = document.getElementById('p-rank-empty');
+    var submitBox = document.getElementById('p-submit');
+    var nameInput = document.getElementById('p-name');
+    var sendBtn = document.getElementById('p-send');
+    var submitNote = document.getElementById('p-submit-note');
 
     if (!boardEl || !modal || !toast) return;
 
@@ -363,6 +373,109 @@
       overlayTitle.textContent = '这局到这里了。';
       overlayText.textContent = '得分 ' + score.toLocaleString('zh-CN') + '，再来一次？';
       overlay.hidden = false;
+      readySubmit();
+    }
+
+    /* ---- 排行榜 ---- */
+
+    function rankUrl(path) {
+      return RANK_API ? RANK_API.replace(/\/$/, '') + path : '';
+    }
+
+    function paintRank(rows, mine) {
+      if (!rankEl || !rankList) return;
+      rankList.textContent = '';
+      (rows || []).forEach(function (row, i) {
+        var li = document.createElement('li');
+        li.className = 'p-rank-row';
+        if (mine && row.name && row.name.toLowerCase() === mine.toLowerCase()) {
+          li.className += ' is-me';
+        }
+        var no = document.createElement('span');
+        no.className = 'p-rank-no';
+        no.textContent = String(i + 1).padStart(2, '0');
+        var name = document.createElement('span');
+        name.className = 'p-rank-name';
+        name.textContent = row.name;
+        var sc = document.createElement('span');
+        sc.className = 'p-rank-score';
+        sc.textContent = Number(row.score).toLocaleString('zh-CN');
+        li.appendChild(no);
+        li.appendChild(name);
+        li.appendChild(sc);
+        rankList.appendChild(li);
+      });
+      if (rankEmpty) rankEmpty.hidden = !!(rows && rows.length);
+      rankEl.hidden = false;
+    }
+
+    function loadRank(mine) {
+      if (!RANK_API || !rankList) return;
+      fetch(rankUrl('/top'), { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (data && Array.isArray(data.board)) paintRank(data.board, mine);
+        })
+        .catch(function () { /* 榜拉不到就不显示，不影响玩 */ });
+    }
+
+    function readySubmit() {
+      if (!RANK_API || !submitBox || !sendBtn) return;
+      if (score < RANK_MIN) return;
+      if (nameInput) nameInput.value = readJSON(KEY_NAME, '') || '';
+      submitBox.hidden = false;
+      if (submitNote) submitNote.hidden = true;
+    }
+
+    function submitScore() {
+      if (!RANK_API || !sendBtn) return;
+      var name = (nameInput && nameInput.value || '').trim().slice(0, 12);
+      if (!name) {
+        if (submitNote) {
+          submitNote.textContent = '先写个名字。';
+          submitNote.hidden = false;
+        }
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      sendBtn.disabled = true;
+      if (submitNote) {
+        submitNote.textContent = '正在提交…';
+        submitNote.hidden = false;
+      }
+      fetch(rankUrl('/score'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, score: score }),
+      })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (res) {
+          sendBtn.disabled = false;
+          if (!res.ok || !res.data || !res.data.ok) {
+            var msg = res.data && res.data.error;
+            if (submitNote) {
+              submitNote.textContent = msg === 'rate_limited' ? '提交太快了，等一分钟再试。'
+                : msg === 'bad_name' ? '名字只能用文字和数字，12 个字以内。'
+                : '没提交成功，过会儿再试。';
+              submitNote.hidden = false;
+            }
+            return;
+          }
+          writeJSON(KEY_NAME, name);
+          if (submitBox) submitBox.hidden = true;
+          if (submitNote) {
+            submitNote.textContent = '上榜了，第 ' + res.data.rank + ' 名，最高 ' + Number(res.data.best).toLocaleString('zh-CN') + '。';
+            submitNote.hidden = false;
+          }
+          loadRank(name);
+        })
+        .catch(function () {
+          sendBtn.disabled = false;
+          if (submitNote) {
+            submitNote.textContent = '网络没通，没提交上去。';
+            submitNote.hidden = false;
+          }
+        });
     }
 
     function shake() {
@@ -478,6 +591,8 @@
       toast.hidden = true;
       overlay.hidden = true;
       modal.hidden = true;
+      if (submitBox) submitBox.hidden = true;
+      if (submitNote) submitNote.hidden = true;
       scorePaint();
       addRandomTile();
       addRandomTile();
@@ -540,6 +655,14 @@
 
     reset();
 
+
+    if (sendBtn) sendBtn.addEventListener('click', submitScore);
+    if (nameInput) {
+      nameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitScore(); }
+      });
+    }
+    loadRank(readJSON(KEY_NAME, '') || '');
 
     activeCleanup = function () {
       clearTimers();
