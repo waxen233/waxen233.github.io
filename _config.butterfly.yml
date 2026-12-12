@@ -1116,7 +1116,7 @@ inject:
   bottom:
     - '<script data-goatcounter="https://stats.waxen233.top/count" async src="//stats.waxen233.top/count.js"></script>' 
     - '<div id="se-plate" aria-hidden="true"><img src="/img/hero-poster.jpg" alt=""></div>'
-    - '<script src="/js/scroll-expand.js?v=10"></script>'
+    - '<script src="/js/scroll-expand.js?v=11"></script>'
     - '<script src="/js/sidebar-merge.js?v=2" defer></script>'
     - '<script src="/js/card-tags.js?v=2" defer></script>'
     - '<script src="/js/aside-widgets.js?v=4" defer></script>'

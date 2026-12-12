@@ -2,7 +2,7 @@
    跑在 Butterfly 的 #page-header 上，只在首页生效。
    参数集中在 SE 里，改数字就能调手感。 */
 (function () {
-  var TITLE = '即使迷茫，也要继续前进' // 开头那句
+  var TITLE = '迷茫着，也依然向前' // 开头那句
   var TXT = '迷途之子' // 下面的小字（打字）
   var T0 = 0.3
   var DUR = 1.6
