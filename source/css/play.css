@@ -426,6 +426,16 @@ html[data-theme="dark"] .play-2048 {
   --p-paper: #191319;
   --p-board: #2b2028;
 }
+/* 2、4、8 这些格子在暗色下仍是浅底，数字得用深色 */
+html[data-theme="dark"] .play-2048 .p-tile { color: #35242c; }
+html[data-theme="dark"] .play-2048 .p-tile.v64,
+html[data-theme="dark"] .play-2048 .p-tile.v128,
+html[data-theme="dark"] .play-2048 .p-tile.v256,
+html[data-theme="dark"] .play-2048 .p-tile.v512,
+html[data-theme="dark"] .play-2048 .p-tile.v1024,
+html[data-theme="dark"] .play-2048 .p-tile.v2048,
+html[data-theme="dark"] .play-2048 .p-tile.v4096 { color: #fff; }
+
 html[data-theme="dark"] .play-2048 .p-score,
 html[data-theme="dark"] .play-2048 .p-card {
   background: rgba(35, 26, 32, 0.66);
