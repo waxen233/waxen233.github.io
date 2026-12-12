@@ -195,6 +195,14 @@ const registry = { album: Album, demo: Demo, hello: Hello }
 
 已知限制：`source/js/swup-init.js` 里那段「换页后重新扫描挂载点」是给 swup 用的，不用 swup 的站要删掉；组件样式必须写在组件内部，否则会污染全站；带定时器或事件监听的组件，卸载时自己清。
 
+### 排行榜接口（`tools/rank_api.py`）
+
+小游戏页面底部有一个 2048 排行榜。后端不是 Halo 插件，而是 `tools/rank_api.py`：Python 标准库写的单文件服务，监听 `127.0.0.1:8788`，数据存在同目录的 `board.json`。
+
+- 规则：128 分起收、昵称 12 字以内、同名留最高、同一 IP 每分钟 3 次与每小时 20 次、只保留前 100 条。
+- 部署：`tools/rank-api-bootstrap.sh` 一条命令装 systemd 服务并在 Caddy 里加 `/rank-api/*` 反向代理。
+- 接口：`GET /rank-api/top?page=1&size=10`、`POST /rank-api/score`。
+
 ### Halo 同步器（`tools/halo-sync.mjs`）
 
 解决的问题：Hexo 当展示层、Halo 当后台时，让构建前把内容拉成静态文件，线上保持纯静态，不依赖 Halo 在线。

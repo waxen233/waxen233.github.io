@@ -146,7 +146,7 @@ date: 2026-11-21 17:35:11
 <button class="tech-head" type="button" aria-expanded="true">
 <span class="tech-dot" style="--tech-color:#5bd6f0"></span>
 <span class="tech-label">后台与数据</span>
-<span class="tech-count">6 项</span>
+<span class="tech-count">7 项</span>
 <span class="tech-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 15.4 5.6 9l1.4-1.4 5 5 5-5L18.4 9z"/></svg></span>
 </button>
 <div class="tech-body"><div class="tech-grid">
@@ -169,6 +169,11 @@ date: 2026-11-21 17:35:11
 <i class="fas fa-chart-line"></i>
 <span class="tech-name">GoatCounter</span>
 <span class="tech-desc">访问统计，无 cookie，单个二进制</span>
+</a>
+<a class="tech-card" href="/play/" style="--tech-color:#e0668f">
+<i class="fas fa-ranking-star"></i>
+<span class="tech-name">排行榜接口</span>
+<span class="tech-desc">自家服务器上的 Python 小服务，Caddy 反代</span>
 </a>
 <a class="tech-card" href="https://steamcommunity.com/dev" target="_blank" rel="noopener" style="--tech-color:#66c0f4">
 <i class="fas fa-headset"></i>
