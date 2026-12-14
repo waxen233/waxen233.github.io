@@ -28,8 +28,8 @@ menu:
     留言板: /message/ || fas fa-comment-dots
     心愿墙: /wishes/ || fas fa-gift
     音乐: https://halo.waxen233.top/music || fas fa-music
-    相册: https://waxen233.top/album/ || fas fa-images
     游戏库: https://halo.waxen233.top/steamview || fab fa-steam
+  相册: /album/ || fas fa-images
   小游戏: /play/ || fas fa-gamepad
   友链: /links/ || fas fa-link
   搜索: /search/ || fas fa-search
@@ -1105,6 +1105,8 @@ inject:
     - '<script src="https://registry.npmmirror.com/twikoo/2.0.20/files/dist/twikoo.min.js"></script>'
     - '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css">'
     - '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    - '<link rel="preconnect" href="https://busuanzi.ibruce.info" crossorigin>'
+    - '<link rel="dns-prefetch" href="//busuanzi.ibruce.info">'
     - '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">'
     - '<link rel="stylesheet" href="/css/scroll-expand.css?v=73">'
     - '<link rel="stylesheet" href="/css/author-motto.css?v=2">'
@@ -1126,6 +1128,7 @@ inject:
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'
     - '<script src="/js/search.js?v=1" defer></script>'
+    - '<script src="/js/stats-watchdog.js?v=1" defer></script>'
     - '<div id="site-bg" aria-hidden="true"></div>'
     - '<div id="site-player" aria-hidden="true"></div>'
     - '<script src="/js/swup.umd.js?v=1" defer></script>'
