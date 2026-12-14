@@ -18,7 +18,14 @@
 - 改 `scroll-expand.css` / `scroll-expand.js` / `widgets.js` 后**必须递增 `_config.butterfly.yml` 里的 `?v=`**，
   改完用 `grep -o "scroll-expand[^\"]*" public/index.html` 验证（今天踩过两次：css 一直停在 v=17）
 - 本地预览：`npx hexo server --port 4026`，页面带 `?r=版本号` 绕过页面级缓存
-- 部署：只推源码，Actions 负责构建与发布（`git push origin HEAD:main`）。网络不稳时加 `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20` 并重试；`public/` 与 `.deploy_git/` 都已弃用
+
+## 推送约定（2026-12-14 起）
+
+- 往 GitHub 推失败时（`Failed to connect to github.com:443`），**最多重试 3 次**，每次隔 8 秒以上，别连续刷。
+- 3 次还没上去就停下来，先告诉用户「推不上去」，并说明是网络问题还是仓库问题，等用户决定（换网络、开代理、还是先放着）。
+- 不要在用户不知情的情况下一直重试，也不要因为推送失败就回滚本地提交。
+- 推送前先 `git status` 看有没有不该进仓库的文件（`_diag/`、`_art/`、临时截图）。
+- 部署：只推源码，Actions 负责构建与发布（`git push origin HEAD:main`）。网络不稳时加 `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20`，但重试次数仍受上面那条限制；`public/` 与 `.deploy_git/` 都已弃用
 - 本会话里 browser 的 `clip` 截图常返回黑图，核对优先用整页截图
 
 ## 2026-12-09 新方向：Halo 当后台，Hexo 当展示层
