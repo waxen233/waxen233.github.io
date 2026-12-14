@@ -27,7 +27,13 @@
   user-select: none;
   -webkit-user-select: none;
   transition: width 0.42s cubic-bezier(0.22, 0.9, 0.24, 1),
-    border-radius 0.42s ease, background-color 0.3s ease;
+    border-radius 0.42s ease, background-color 0.3s ease, opacity 0.35s ease;
+}
+
+/* 首屏没点开之前先藏起来，不然那个小圆盘会压在标题画面的左下角 */
+html.se-locked #site-player {
+  opacity: 0;
+  pointer-events: none;
 }
 #site-player[data-open] {
   width: 436px;
