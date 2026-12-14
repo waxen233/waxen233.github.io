@@ -1,7 +1,7 @@
 /*
  * waxen的歌单 —— 挂在 Halo 网抑云（plugin-ncm / Folia）上的访客歌单页
- * 1) 在 Folia 顶部 tab 栏追加「waxen的歌单」，点击进入 /music#/waxen
- * 2) /music#/waxen 下隐藏 Folia 原应用，渲染仿个人曲库样式的只读页面
+ * 1) 在 Folia 顶部 tab 栏追加「waxen的歌单」，页面内点击切换
+ * 2) 打开时隐藏 Folia 原应用，渲染仿个人曲库样式的只读页面（不改地址栏，免得和 Folia 的路由打架）
  * 数据全部走 Halo 的匿名公开接口，歌单一改，刷新即见。
  */
 (function () {
@@ -10,13 +10,12 @@
   var API = '/apis/api.ncm.halo.run/v1alpha1/public';
   var UID = '17299312155';
   var HOME = '/music';
-  var WAXEN_RE = /^#\/waxen(?:\/(\d+))?$/;
   var BLOG = 'https://waxen233.top';
+  var stateId = '';
 
   if (!/^\/music(\/|$)/.test(location.pathname)) return;
 
-  function isWaxen() { return location.pathname === HOME && WAXEN_RE.test(location.hash); }
-  function currentId() { var m = location.hash.match(WAXEN_RE); return m && m[1] ? m[1] : ''; }
+  function isWaxen() { return !!document.getElementById('wx-page'); }
 
   /* ---------- 样式 ---------- */
   var CSS = [
@@ -99,13 +98,16 @@
       if (holders[i].parentElement !== container) return;
     }
     var a = document.createElement('a');
-    a.href = HOME + '#/waxen';
+    a.href = 'javascript:void(0)';
+    a.setAttribute('role', 'button');
     a.textContent = 'waxen的歌单';
     a.setAttribute('data-wx-tab', '1');
     a.className = found[0].className;
     a.style.textDecoration = 'none';
+    a.style.cursor = 'pointer';
     a.addEventListener('click', function (ev) {
       ev.preventDefault();
+      ev.stopPropagation();
       openWaxen('');
     });
     var holder = document.createElement('span');
@@ -198,7 +200,7 @@
       + tab('推荐', HOME, 'home')
       + tab('探索', HOME, 'home')
       + tab('专辑', HOME, 'home')
-      + '<a class="wx-tab' + (activeTab === 'waxen' ? ' on' : '') + '" href="' + HOME + '#/waxen" data-wx-go="' + HOME + '#/waxen">waxen的歌单</a>'
+      + '<a class="wx-tab' + (activeTab === 'waxen' ? ' on' : '') + '" href="javascript:void(0)" data-wx-tabpage="1">waxen的歌单</a>'
       + '</nav>'
       + '<div class="wx-right">'
       + '<a class="wx-ghost" href="' + BLOG + '" title="回到博客">主页</a>'
@@ -226,7 +228,7 @@
     document.body.style.overflow = 'hidden';
 
     page.addEventListener('click', function (ev) {
-      var wxgo = ev.target.closest && ev.target.closest('[data-wx-open]');
+      var wxgo = ev.target.closest && ev.target.closest('[data-wx-tabpage]');
       if (wxgo) {
         ev.preventDefault();
         openWaxen('');
@@ -235,11 +237,7 @@
       var go = ev.target.closest && ev.target.closest('[data-wx-go]');
       if (go) {
         ev.preventDefault();
-        var href = go.getAttribute('data-wx-go');
-        if (location.pathname + location.hash !== href) {
-          history.pushState({}, '', href);
-          dispatchEvent(new PopStateEvent('popstate'));
-        }
+        closeWaxen();
         return;
       }
       var back = ev.target.closest && ev.target.closest('[data-wx-back]');
@@ -261,15 +259,19 @@
   }
 
   function openWaxen(id) {
-    var target = '#/waxen' + (id ? '/' + id : '');
-    if (location.hash === target) return;
-    location.hash = target;
+    stateId = id || '';
+    if (!document.getElementById('wx-page')) mountPage();
+    else renderView(false);
   }
 
-  function goTo(path) {
-    if (location.pathname + location.hash === path) return;
-    history.pushState({}, '', path);
-    dispatchEvent(new PopStateEvent('popstate'));
+  function closeWaxen() {
+    var page = document.getElementById('wx-page');
+    if (page) page.remove();
+    var app = document.getElementById('root');
+    if (app) app.style.display = '';
+    document.body.style.overflow = '';
+    stateId = '';
+    setTimeout(tick, 0);
   }
 
   function stateHtml(msg, extra) {
@@ -280,7 +282,7 @@
     var body = document.getElementById('wx-body');
     if (!body) return;
     var seq = ++renderSeq;
-    var id = currentId();
+    var id = stateId;
     if (force) cached.playlists = null;
 
     if (!id) {
@@ -289,7 +291,7 @@
         if (seq !== renderSeq) return;
         if (!list.length) { body.innerHTML = stateHtml('这个账号下还没有公开歌单。'); return; }
         body.innerHTML = list.map(function (p) {
-          return '<a class="wx-row" href="' + HOME + '#/waxen/' + esc(p.id) + '" data-wx-pl="' + esc(p.id) + '">'
+          return '<a class="wx-row" href="javascript:void(0)" data-wx-pl="' + esc(p.id) + '">'
             + '<img class="wx-cover lg" src="' + esc(cover(p.cover, 200)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
             + '<span class="wx-meta"><span class="wx-name">' + esc(p.name) + '</span>'
             + '<span class="wx-artist">' + esc(p.count) + ' 首 · ' + esc(p.creator) + '</span></span>'
@@ -327,38 +329,19 @@
     });
   }
 
-  /* ---------- 路由与循环 ---------- */
-  function onRoute() {
-    if (isWaxen()) {
-      if (!document.getElementById('wx-page')) mountPage();
-      else renderView(false);
-    } else {
-      var page = document.getElementById('wx-page');
-      if (page) page.remove();
-      var app = document.getElementById('root');
-      if (app) app.style.display = '';
-      document.body.style.overflow = '';
-    }
-  }
-
-  window.addEventListener('popstate', onRoute);
-  window.addEventListener('hashchange', onRoute);
-  // Folia 自己也会 pushState，包一层
-  var _push = history.pushState;
-  history.pushState = function () {
-    var r = _push.apply(this, arguments);
-    setTimeout(onRoute, 0);
-    return r;
-  };
+  /* ---------- 循环 ---------- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && isWaxen()) closeWaxen();
+  });
 
   function tick() {
     if (!isWaxen()) injectNativeTab();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { onRoute(); tick(); startObserver(); });
+    document.addEventListener('DOMContentLoaded', function () { tick(); startObserver(); });
   } else {
-    onRoute(); tick(); startObserver();
+    tick(); startObserver();
   }
 
   function startObserver() {
