@@ -21,7 +21,7 @@ import sys
 import time
 import zipfile
 
-SCRIPT_URL = 'https://waxen233.top/js/halo-waxen-playlists.js?v=1'
+SCRIPT_URL = 'https://waxen233.top/js/halo-waxen-playlists.js?v=2'
 MARK = 'halo-waxen-playlists.js'
 ENTRY = 'folia/index.html'
 TAG = '<script defer src="%s"></script>' % SCRIPT_URL
@@ -83,8 +83,21 @@ def patch(jar):
         if info.filename == ENTRY:
             html = data.decode('utf-8')
             if MARK in html:
-                print('  已经打过补丁，跳过：%s' % jar)
-                return False
+                if SCRIPT_URL in html:
+                    print('  已经打过补丁且版本相同，跳过：%s' % jar)
+                    return False
+                # 已打过旧版本：只把 script 的 src 换成新版本
+                import re
+                new_html, n = re.subn(
+                    r'https://waxen233\.top/js/halo-waxen-playlists\.js\?v=\d+',
+                    SCRIPT_URL, html)
+                if n == 0:
+                    print(' [!] 找到了旧补丁但替换不了版本号：%s' % jar)
+                    return False
+                data = new_html.encode('utf-8')
+                changed = True
+                out.append((info, data))
+                continue
             if '</body>' in html:
                 html = html.replace('</body>', TAG + '\n</body>', 1)
             elif '__NCM_FOLIA_HEAD__' in html:

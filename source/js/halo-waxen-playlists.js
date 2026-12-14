@@ -12,10 +12,11 @@
   var HOME = '/music';
   var BLOG = 'https://waxen233.top';
   var stateId = '';
+  var wxOpen = false;
 
   if (!/^\/music(\/|$)/.test(location.pathname)) return;
 
-  function isWaxen() { return !!document.getElementById('wx-page'); }
+  function isWaxen() { return wxOpen; }
 
   /* ---------- 样式 ---------- */
   var CSS = [
@@ -209,7 +210,8 @@
       + '</div>';
   }
 
-  function mountPage() {
+  function mountPage(remount) {
+    if (remount) console.log('[wx] remounting overlay');
     addStyle(CSS, 'wx-style');
     var app = document.getElementById('root');
     if (app) app.style.display = 'none';
@@ -231,7 +233,6 @@
       var wxgo = ev.target.closest && ev.target.closest('[data-wx-tabpage]');
       if (wxgo) {
         ev.preventDefault();
-        openWaxen('');
         return;
       }
       var go = ev.target.closest && ev.target.closest('[data-wx-go]');
@@ -260,11 +261,13 @@
 
   function openWaxen(id) {
     stateId = id || '';
+    wxOpen = true;
     if (!document.getElementById('wx-page')) mountPage();
     else renderView(false);
   }
 
   function closeWaxen() {
+    wxOpen = false;
     var page = document.getElementById('wx-page');
     if (page) page.remove();
     var app = document.getElementById('root');
@@ -335,7 +338,11 @@
   });
 
   function tick() {
-    if (!isWaxen()) injectNativeTab();
+    if (wxOpen) {
+      if (!document.getElementById('wx-page')) mountPage(true);
+    } else {
+      injectNativeTab();
+    }
   }
 
   if (document.readyState === 'loading') {
