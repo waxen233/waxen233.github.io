@@ -1128,7 +1128,7 @@ inject:
     - '<script src="/js/about-tech.js?v=1" defer></script>'
     - '<script src="/js/pwa.js?v=1" defer></script>'
     - '<script src="/js/search.js?v=1" defer></script>'
-    - '<script src="/js/stats-watchdog.js?v=1" defer></script>'
+    - '<script src="/js/stats-watchdog.js?v=2" defer></script>'
     - '<div id="site-bg" aria-hidden="true"></div>'
     - '<div id="site-player" aria-hidden="true"></div>'
     - '<script src="/js/swup.umd.js?v=1" defer></script>'
