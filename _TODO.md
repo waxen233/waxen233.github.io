@@ -1,5 +1,7 @@
 # 待办（2026-11-23 更新）
 
+> 新会话接手先读文末的「交接须知」。
+
 ## 已完成并上线（commit 6392ac8）
 
 - **首屏占位卡 `#se-plate`**：进站时先用海报首帧顶住，JS 建好 `#se-frame` 后撤掉，消除"黑一下"
@@ -53,3 +55,54 @@
 
 - [ ] 上传社交预览图：仓库 Settings → Social preview → Edit，选 `D:\Deepseekharness工作区1\social-preview.jpg`。这一步没有 API，只能网页点。
 - [ ] `CREDITS.md` 的作者与来源两栏还空着，等想起来了补；补完把状态改成「已标注」。
+
+## 交接须知（2026-12-14）
+
+下一个会话（不管是「blog」那个还是新的）动手前先读这一节。
+
+### 先跑这三条
+
+1. `cd I:\blog && npm test`，10 项冒烟全绿再动手。
+2. `npx hexo server --port 4026`，访问时带 `?r=版本号` 绕开缓存。
+3. `git log --oneline -8`，两个会话都在改这个仓库，先看有没有别人刚提交。
+
+### 这个站是什么
+
+GitHub Pages 放构建产物；`halo.waxen233.top` 是 Halo 后台；香港那台服务器上跑 Halo、GoatCounter、`rank-api` 三个服务，Caddy 反代。构建由 Actions 在 push 或每 30 分钟触发，产物不提交。
+
+### 三条不能破的规矩
+
+1. 改 `source/css/*` 或 `source/js/*` 之后，必须递增 `_config.butterfly.yml` 里对应的 `?v=`。Pages 缓存十分钟，不递增线上读的是旧文件（踩过两次）。
+2. 只推源码。`public/`、`.deploy_git/` 都不进仓库，`hexo deploy` 已弃用。
+3. 推送失败最多重试 3 次，然后停下来问用户。
+
+### 改之前必须知道的
+
+- **首屏**：`scroll-expand.js` 把 `#page-header` 固定，`html.se-locked` 锁住滚动。导航条、播放器 dock 这些浮层的显示都挂在这个状态上，改首屏先看它。
+- **swup**：换页后要重新绑定，监听 `swup:page:view` / `swup:content:replace`；`stats-watchdog.js` 就是靠这个重新计时的。
+- **播放器 dock**：`#site-player` 固定左下（`player.css`），未展开时靠 `html.se-locked` 隐藏。
+- **导航**：改 `_config.butterfly.yml` 的 menu。宽屏和手机是两套，手机那三个横杠是 `nav-mobile-menu.js` 自己加的，不是主题的。
+- **文章封面**：front matter 的 `cover` 只影响列表卡片；文章页顶部横幅被 `scroll-expand.css:19` 的 `background-image:none !important` 关掉了。
+- **`source/anon/`**：千早爱音那个页面由站外的同步脚本写入，直接改会被下次同步覆盖。
+- **相册**：`source/album/` 是 React 产物的挂载页，组件在 `_widgets/`。
+
+### 数据从哪来
+
+- 文章：本地 `source/_posts/*.md` 手写。Halo 的文章会同步到 `source/_posts/halo/`，示例文 `hello-halo` 被排除。
+- 瞬间、友链、心愿墙、音乐、游戏库：Halo 的插件页，前台 iframe 或读接口，不参与同步。
+- 访问统计：GoatCounter（`https://stats.waxen233.top/counter/TOTAL.json`，CORS 是 `*`）。不蒜子只负责显示，卡住时 `stats-watchdog.js` 2.5 秒后换 GoatCounter；单篇浏览量 GoatCounter 记不准，仍显示 —。
+- 排行榜：`tools/rank-api/rank_api.py`（298 行），服务器上跑，Caddy 反代 `/rank-api/`，数据落 `board.json`。
+
+### 交接时最容易踩的
+
+- `_interview/` 被 `.gitignore` 忽略，里面的复盘文档不随仓库走。
+- `_diag/`、`_art/` 是本地临时截图目录，别提交。
+- 文章改标题会改 URL（`permalink: :year/:month/:day/:title/`），要保地址就加 `slug:`。
+- `public/` 是生成物，改样式后必须 `hexo clean` 再 `generate`，否则旧的 `?v=` 会留着。
+
+### 当前未完成
+
+- [ ] 侧栏「此刻」天气偶尔「读取失败」（Open-Meteo 免费接口）。
+- [ ] `CREDITS.md` 的作者与来源两栏还空着；仓库社交预览图待手动上传（Settings → Social preview）。
+- [ ] 评论首次进入要刷新才可见（Twikoo 的老毛病）。
+- [ ] 面试准备在 `_interview/`（被 gitignore，不进仓库），进度和模拟题记录写在里面。
