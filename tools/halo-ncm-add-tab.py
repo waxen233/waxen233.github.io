@@ -21,7 +21,7 @@ import sys
 import time
 import zipfile
 
-SCRIPT_URL = 'https://waxen233.top/js/halo-waxen-playlists.js?v=2'
+SCRIPT_URL = 'https://waxen233.top/js/halo-waxen-playlists.js?v=3'
 MARK = 'halo-waxen-playlists.js'
 ENTRY = 'folia/index.html'
 TAG = '<script defer src="%s"></script>' % SCRIPT_URL

@@ -56,7 +56,25 @@
     '.wx-state{padding:44px 20px;text-align:center;color:rgba(28,28,30,.55);font-size:14px}',
     '.wx-retry{margin-top:12px;padding:8px 20px;border-radius:999px;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;font-size:13px;color:#1c1c1e}',
     '.wx-err{font-size:12px;color:rgba(180,60,60,.8);margin-top:8px}',
-    '@media (max-width:720px){.wx-bar{flex-wrap:wrap;padding:16px 18px 4px;gap:10px}.wx-tabs{order:3;width:100%;margin:0;justify-content:space-between;overflow-x:auto}.wx-tab{padding:6px 10px;font-size:12px}.wx-main{padding:22px 18px 60px}.wx-title{font-size:28px}.wx-card{padding:6px 12px;border-radius:20px}.wx-cover{width:44px;height:44px}.wx-idx{width:24px}.wx-right{margin-left:auto}.wx-ghost{padding:6px 12px;font-size:12px}}'
+    '.wx-row.track{align-items:center}',
+    '.wx-row.playable{cursor:pointer}',
+    '.wx-playicon{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:#1c1c1e;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}',
+    '.wx-playicon:hover{background:#fff}',
+    '.wx-playicon.vip{background:rgba(0,0,0,.05);color:rgba(28,28,30,.35);box-shadow:none}',
+    '.wx-vip{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#b0742a;background:rgba(232,176,75,.18);vertical-align:2px}',
+    '.wx-row.playing .wx-name{color:#d2707e}',
+    '.wx-player{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;display:none;align-items:center;gap:12px;width:min(720px,calc(100vw - 36px));padding:10px 16px;border-radius:22px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(60,40,30,.18);border:1px solid rgba(255,255,255,.9)}',
+    '.wx-player.on{display:flex}',
+    '.wx-player img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:#e7e1dc}',
+    '.wx-player .wx-pmeta{min-width:110px;flex:1;line-height:1.3}',
+    '.wx-player .wx-pname{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.wx-player .wx-partist{font-size:11.5px;color:rgba(28,28,30,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.wx-pplay{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#1c1c1e;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
+    '.wx-progress{flex:none;width:150px;accent-color:#d2707e;cursor:pointer}',
+    '.wx-ptime{flex:none;font-size:11.5px;color:rgba(28,28,30,.55);font-variant-numeric:tabular-nums}',
+    '.wx-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:2147483002;max-width:calc(100vw - 40px);padding:10px 18px;border-radius:14px;background:rgba(28,28,30,.86);color:#fff;font-size:13px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transition:opacity .18s;pointer-events:none}',
+    '.wx-toast.on{opacity:1}',
+    '@media (max-width:720px){.wx-bar{flex-wrap:wrap;padding:16px 18px 4px;gap:10px}.wx-tabs{order:3;width:100%;margin:0;justify-content:space-between;overflow-x:auto}.wx-tab{padding:6px 10px;font-size:12px}.wx-main{padding:22px 18px 120px}.wx-title{font-size:28px}.wx-card{padding:6px 12px;border-radius:20px}.wx-cover{width:44px;height:44px}.wx-idx{width:24px}.wx-right{margin-left:auto}.wx-ghost{padding:6px 12px;font-size:12px}.wx-progress{width:70px}.wx-ptime{display:none}}'
   ].join('');
 
   function addStyle(css, id) {
@@ -182,7 +200,9 @@
               artist: (s.ar || []).map(function (a) { return a.name; }).join(' / '),
               album: (s.al && s.al.name) || '',
               pic: (s.al && s.al.picUrl) || '',
-              dt: s.dt
+              dt: s.dt,
+              fee: typeof s.fee === 'number' ? s.fee : 0,
+              vip: s.fee === 1 || s.fee === 4
             };
           })
         };
@@ -204,6 +224,7 @@
       + '<a class="wx-tab' + (activeTab === 'waxen' ? ' on' : '') + '" href="javascript:void(0)" data-wx-tabpage="1">waxen的歌单</a>'
       + '</nav>'
       + '<div class="wx-right">'
+      + '<a class="wx-ghost" href="javascript:void(0)" data-wx-login title="登录 Halo 后用自己的网易云账号听 VIP 曲目">登录 Halo</a>'
       + '<a class="wx-ghost" href="' + BLOG + '" title="回到博客">主页</a>'
       + '<a class="wx-ghost" href="' + BLOG + '">返回博客</a>'
       + '</div>'
@@ -227,6 +248,15 @@
       + '<div class="wx-sub"><span class="wx-dot"></span>曲库改动会同步到网易云，这里看到的永远是最新</div>'
       + '<div class="wx-card" id="wx-body"><div class="wx-state">正在读取歌单…</div></div></main>';
     document.body.appendChild(page);
+    // 播放器和提示放到 body 上，避免跟着覆盖层滚动或受其层叠影响
+    var plWrap = document.createElement('div');
+    plWrap.innerHTML = playerHtml();
+    var pl = plWrap.firstElementChild;
+    document.body.appendChild(pl);
+    var ts = document.createElement('div');
+    ts.id = 'wx-toast';
+    ts.className = 'wx-toast';
+    document.body.appendChild(ts);
     document.body.style.overflow = 'hidden';
 
     page.addEventListener('click', function (ev) {
@@ -254,6 +284,29 @@
       }
       var retry = ev.target.closest && ev.target.closest('[data-wx-retry]');
       if (retry) renderView(true);
+      var login = ev.target.closest && ev.target.closest('[data-wx-login]');
+      if (login) {
+        ev.preventDefault();
+        closeWaxen();
+        toast('已回到原生页面，点「登录 Halo」后用自己的网易云账号听 VIP 曲目');
+        return;
+      }
+      var song = ev.target.closest && ev.target.closest('[data-wx-song]');
+      if (song) {
+        ev.preventDefault();
+        var sid = song.getAttribute('data-wx-song');
+        if (song.getAttribute('data-wx-vip') === '1') {
+          toast('这是 VIP / 版权曲目，游客匿名听不了。登录 Halo 后用自己的网易云账号可以听。');
+          return;
+        }
+        playSong(sid);
+        return;
+      }
+      var pp = ev.target.closest && ev.target.closest('[data-wx-pp]');
+      if (pp) {
+        ev.preventDefault();
+        togglePlay();
+      }
     });
 
     renderView(false);
@@ -268,13 +321,131 @@
 
   function closeWaxen() {
     wxOpen = false;
+    killAudio();
     var page = document.getElementById('wx-page');
     if (page) page.remove();
+    var plEl = document.getElementById('wx-player');
+    if (plEl) plEl.remove();
+    var tsEl = document.getElementById('wx-toast');
+    if (tsEl) tsEl.remove();
     var app = document.getElementById('root');
     if (app) app.style.display = '';
     document.body.style.overflow = '';
     stateId = '';
     setTimeout(tick, 0);
+  }
+
+  /* ---------- 播放器（匿名直链，只对免费曲目有效） ---------- */
+  var audio = null;
+  var curId = '';
+  var curMeta = null;
+  var toastTimer = 0;
+
+  function toast(text) {
+    var el = document.getElementById('wx-toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 3600);
+  }
+  function playerHtml() {
+    return '<div class="wx-player" id="wx-player">'
+      + '<img id="wx-pcover" alt="">'
+      + '<div class="wx-pmeta"><div class="wx-pname" id="wx-pname">未在播放</div><div class="wx-partist" id="wx-partist"></div></div>'
+      + '<button class="wx-pplay" type="button" data-wx-pp aria-label="播放或暂停" id="wx-pp"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>'
+      + '<input class="wx-progress" type="range" min="0" max="1000" value="0" data-wx-seek aria-label="进度">'
+      + '<span class="wx-ptime" id="wx-ptime">0:00 / 0:00</span>'
+      + '</div>';
+  }
+  function songById(id) {
+    return listsCache[String(id)] || null;
+  }
+  var listsCache = {};
+  function findSong(id) {
+    var map = {};
+    for (var k in listsCache) map[k] = listsCache[k];
+    return (trackCache[id] || null);
+  }
+  var trackCache = {};
+  function rememberTrack(m) {
+    if (m && m.id) trackCache[String(m.id)] = m;
+  }
+  function paintRowState() {
+    var rows = document.querySelectorAll('#wx-body .wx-row.track');
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var on = audio && curId === r.getAttribute('data-wx-song');
+      r.classList.toggle('playing', !!on);
+    }
+  }
+  function updatePlayer() {
+    var p = document.getElementById('wx-player');
+    if (!p) return;
+    if (!audio || !curMeta) { p.classList.remove('on'); return; }
+    p.classList.add('on');
+    document.getElementById('wx-pname').textContent = curMeta.name || '';
+    document.getElementById('wx-partist').textContent = curMeta.artist || '';
+    var img = document.getElementById('wx-pcover');
+    if (curMeta.pic) { img.src = cover(curMeta.pic, 80); img.style.visibility = 'visible'; } else { img.style.visibility = 'hidden'; }
+    document.getElementById('wx-pp').innerHTML = audio.paused
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+    var d = audio.duration;
+    var ct = audio.currentTime || 0;
+    document.getElementById('wx-ptime').textContent = fmt(ct * 1000) + ' / ' + (isFinite(d) ? fmt(d * 1000) : '0:00');
+    var rg = p.querySelector('[data-wx-seek]');
+    if (rg && isFinite(d) && d > 0 && !rg._drag) rg.value = Math.round(ct / d * 1000);
+  }
+  function killAudio() {
+    if (audio) {
+      try { audio.pause(); } catch (e) {}
+      audio.src = '';
+      audio = null;
+    }
+    curId = '';
+    curMeta = null;
+  }
+  function playSong(id) {
+    var meta = trackCache[String(id)];
+    if (!meta) return;
+    if (audio && curId === String(id)) { togglePlay(); return; }
+    killAudio();
+    curId = String(id);
+    curMeta = meta;
+    audio = new Audio('https://music.163.com/song/media/outer/url?id=' + encodeURIComponent(id) + '.mp3');
+    audio.preload = 'auto';
+    audio.addEventListener('play', updatePlayer);
+    audio.addEventListener('pause', updatePlayer);
+    audio.addEventListener('timeupdate', function () {
+      var p = document.getElementById('wx-player');
+      if (!p || !audio) return;
+      var d = audio.duration, ct = audio.currentTime || 0;
+      document.getElementById('wx-ptime').textContent = fmt(ct * 1000) + ' / ' + (isFinite(d) ? fmt(d * 1000) : '0:00');
+      var rg = p.querySelector('[data-wx-seek]');
+      if (rg && isFinite(d) && d > 0 && !rg._drag) rg.value = Math.round(ct / d * 1000);
+    });
+    audio.addEventListener('ended', function () { updatePlayer(); });
+    audio.addEventListener('error', function () {
+      toast('这首歌游客听不了（VIP 或版权限制），登录网易云后可以听。');
+      killAudio();
+      updatePlayer();
+      paintRowState();
+    });
+    var pr = audio.play();
+    if (pr && pr.catch) {
+      pr.catch(function () {
+        // 自动播放被拦截：保留播放器，让用户点播放键
+        toast('点一下播放按钮开始播放。');
+      });
+    }
+    updatePlayer();
+    paintRowState();
+  }
+  function togglePlay() {
+    if (!audio) return;
+    if (audio.paused) { audio.play(); } else { audio.pause(); }
+    updatePlayer();
   }
 
   function stateHtml(msg, extra) {
@@ -312,25 +483,44 @@
     loadTracks(id).then(function (data) {
       if (seq !== renderSeq) return;
       var m = data.meta;
+      data.songs.forEach(rememberTrack);
       var rows = data.songs.map(function (s, i) {
-        return '<div class="wx-row">'
+        var playing = audio && curId === String(s.id);
+        return '<div class="wx-row track' + (s.vip ? ' viprow' : ' playable') + (playing ? ' playing' : '') + '" data-wx-song="' + esc(s.id) + '" data-wx-vip="' + (s.vip ? '1' : '0') + '">'
           + '<span class="wx-idx">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>'
           + '<img class="wx-cover" src="' + esc(cover(s.pic, 100)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-          + '<span class="wx-meta"><span class="wx-name">' + esc(s.name) + '</span>'
+          + '<span class="wx-meta"><span class="wx-name">' + esc(s.name) + (s.vip ? '<span class="wx-vip">VIP</span>' : '') + '</span>'
           + '<span class="wx-artist">' + esc(s.artist) + (s.album ? ' · ' + esc(s.album) : '') + '</span></span>'
+          + '<button class="wx-playicon' + (s.vip ? ' vip' : '') + '" type="button" aria-label="' + (s.vip ? 'VIP 曲目' : '播放') + '" title="' + (s.vip ? 'VIP / 版权曲目，登录后听' : '播放') + '">'
+          + (s.vip
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+            : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>')
+          + '</button>'
           + '<span class="wx-time">' + esc(fmt(s.dt)) + '</span>'
           + '</div>';
       }).join('');
       body.innerHTML = '<button class="wx-back" data-wx-back>← 返回歌单</button>'
         + '<div class="wx-pl-head"><img class="wx-cover lg" src="' + esc(cover(m.cover, 220)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         + '<div><div class="wx-pl-title">' + esc(m.name) + '</div>'
-        + '<div class="wx-pl-sub">' + esc(m.count) + ' 首 · 游客可浏览 · 播放在网易云 App 里听</div></div></div>'
+        + '<div class="wx-pl-sub">' + esc(m.count) + ' 首 · 带播放键的免费曲目游客可直接听 · VIP 曲目需登录网易云</div></div></div>'
         + '<div>' + rows + '</div>';
     }).catch(function (err) {
       if (seq !== renderSeq) return;
       body.innerHTML = '<button class="wx-back" data-wx-back>← 返回歌单</button>' + stateHtml('读取曲目失败。', '<div class="wx-err">' + esc(err.message) + '</div><button class="wx-retry" data-wx-retry>重试</button>');
     });
   }
+
+  document.addEventListener('input', function (ev) {
+    var rg = ev.target;
+    if (rg && rg.matches && rg.matches('[data-wx-seek]') && audio && isFinite(audio.duration)) {
+      rg._drag = true;
+      audio.currentTime = audio.duration * (rg.value / 1000);
+    }
+  });
+  document.addEventListener('change', function (ev) {
+    var rg = ev.target;
+    if (rg && rg.matches && rg.matches('[data-wx-seek]')) rg._drag = false;
+  });
 
   /* ---------- 循环 ---------- */
   document.addEventListener('keydown', function (ev) {
