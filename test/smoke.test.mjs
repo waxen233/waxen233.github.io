@@ -21,7 +21,8 @@ const pages = [
   'public/archives/index.html',
   'public/message/index.html',
   'public/wishes/index.html',
-  'public/anon/index.html'
+  'public/anon/index.html',
+  'public/mygo/index.html'
 ]
 
 test('关键页面全部已生成', () => {
@@ -85,9 +86,11 @@ test('相册页是独立挂载的 React 页面', () => {
   assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
 })
 
-test('小游戏页包含棋盘、排行榜与 /anon/ 防 swup 跳转链接', () => {
+test('小游戏页是独立全屏三职业肉鸽页，包含选人、祝福与 /mygo/ 彩蛋链接', () => {
   const html = read('public/play/index.html')
-  for (const marker of ['id="play-2048"', 'id="p-board"', 'id="p-rank"', 'href="/anon/" data-no-swup']) {
+  assert.ok(!html.includes('body-wrap'), '小游戏页不应被套上主题外壳')
+  assert.ok(!html.includes('&lt;div') && !html.includes('<pre><code>'), '小游戏页 HTML 被 Markdown 误转义为代码块')
+  for (const marker of ['id="game-canvas"', 'id="aq-char-grid"', 'id="aq-boon-overlay"', 'id="aq-ult-orb"', 'id="aq-relic-grid"', 'id="aq-milestone-overlay"', 'id="aq-rank-modal"', '/css/play.css', '/js/play.js', 'href="/mygo/" data-no-swup']) {
     assert.ok(html.includes(marker), `小游戏页缺少 ${marker}`)
   }
 })
@@ -140,8 +143,6 @@ test('swup 重挂载清单覆盖全部自定义页面脚本', () => {
     '__momentsInit',
     '__linksInit',
     '__searchInit',
-    '__game2048Init',
-    '__game2048Destroy',
     '__albumLinksInit',
     '__nmInit',
     '__ndInit',
@@ -177,6 +178,14 @@ test('爱音站是独立静态页，没有被套上博客外壳', () => {
   const html = read('public/anon/index.html')
   assert.ok(html.includes('src="img/img-01-dc7a61a91940.jpg"'), '爱音站图片应走相对路径 img/')
   assert.ok(!html.includes('body-wrap'), '爱音站被 Hexo 当成页面渲染了，检查 _config.yml 的 skip_render')
+})
+
+test('MyGO 彩蛋站是独立静态页，包含官方图源、频谱与动效脚本', () => {
+  const html = read('public/mygo/index.html')
+  assert.ok(!html.includes('body-wrap'), 'MyGO 站被 Hexo 当成页面渲染了，检查 _config.yml 的 skip_render')
+  for (const marker of ['assets/mygo.css', 'assets/mygo.js', 'img/kv-main.jpg', 'img/char-tomori.webp', 'id="spectrum-canvas"']) {
+    assert.ok(html.includes(marker), `MyGO 站缺少 ${marker}`)
+  }
 })
 
 test('文章页 Twikoo 备用源已对齐到 2.0.20', () => {

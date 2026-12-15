@@ -20,7 +20,6 @@
     '__momentsInit',
     '__linksInit',
     '__searchInit',
-    '__game2048Init',
     '__albumLinksInit',
     '__nmInit',
     '__ndInit',
@@ -241,7 +240,6 @@
   }
 
   function reinit() {
-    runHook('__game2048Destroy')
     if (!isHome()) runHook('__seDestroy')
     syncNav()
     restoreAside()

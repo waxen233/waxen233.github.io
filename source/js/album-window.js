@@ -1,8 +1,8 @@
-/* 相册是独立页：不要让 swup 当成局部换页 */
+/* 相册、小游戏与彩蛋站均为独立全屏页：不要让 swup 当成局部换页 */
 (function () {
   'use strict'
   function mark() {
-    document.querySelectorAll('a[href*="/album/"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="/album/"], a[href*="/play/"], a[href*="/mygo/"]').forEach(function (a) {
       a.setAttribute('data-no-swup', '')
       a.target = '_self'
     })
