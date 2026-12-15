@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<meta name="robots" content="noindex">
+<title>MyGO!!!!! | 迷子でもいい、迷子でも進め。</title>
+<meta name="description" content="BanG Dream! It's MyGO!!!!! 独立彩蛋站与前端动效灵感实验室。">
+<link rel="icon" href="/img/anon-icon.png">
+<link rel="stylesheet" href="assets/mygo.css?v=2">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"><div id="scroll-progress-bar" class="scroll-progress-bar"></div></div>
+<canvas id="atmo-canvas" aria-hidden="true"></canvas>
+
+<header class="top-nav">
+  <a class="brand" href="#top"><span class="brand-dot"></span><span>MyGO!!!!!</span></a>
+  <nav class="nav-links" aria-label="页内导航">
+    <a href="#members">五位成员</a>
+    <a href="#music">音轨频谱</a>
+    <a href="#scenes">名场面画廊</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="pill-btn" href="/play/" data-magnetic>返回星音回廊</a>
+    <a class="pill-btn is-primary" href="/" data-magnetic>返回博客</a>
+  </div>
+</header>
+
+<div class="page-shell">
+  <section id="top" class="hero container">
+    <div class="hero-copy">
+      <div class="eyebrow">BanG Dream! It's MyGO!!!!!</div>
+      <h1 class="hero-title">
+        <span class="line"><span class="line-inner">迷子でもいい、</span></span>
+        <span class="line"><span class="line-inner"><span class="hl">迷子でも進め。</span></span></span>
+      </h1>
+      <p class="hero-sub">
+        哪怕迷茫、哪怕狼狈、哪怕把话说重又在雨夜里各自走散。
+        五个不完美的人撞在一起，还是决定把此刻的呐喊，一起弹成「一辈子」的乐队。
+      </p>
+      <div class="hero-cta">
+        <a class="cta-btn is-primary" href="#music" data-magnetic>听一首春日影</a>
+        <a class="cta-btn" href="#scenes" data-magnetic>浏览名场面画廊</a>
+      </div>
+      <div class="theme-bar" role="group" aria-label="切换成员应援色">
+        <span class="theme-label">应援色切换</span>
+        <button class="color-chip is-active" type="button" data-member="tomori" style="--chip:#77bbdd"><i></i>高松燈</button>
+        <button class="color-chip" type="button" data-member="anon" style="--chip:#ff8899"><i></i>千早愛音</button>
+        <button class="color-chip" type="button" data-member="rana" style="--chip:#77dd77"><i></i>要楽奈</button>
+        <button class="color-chip" type="button" data-member="soyo" style="--chip:#ffdd88"><i></i>長崎そよ</button>
+        <button class="color-chip" type="button" data-member="taki" style="--chip:#8e8ecf"><i></i>椎名立希</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-frame">
+        <img src="img/kv-main.jpg" alt="BanG Dream! It's MyGO!!!!! 官方主视觉">
+        <div class="hero-caption">
+          <span>OFFICIAL KEY VISUAL</span>
+          <span>一生、バンドやってくれる？</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="marquee-section" aria-label="名台词流动条">
+    <div class="marquee-track">
+      <span class="marquee-item"><strong>迷子でもいい、迷子でも進め。</strong></span>
+      <span class="marquee-item">一辈子，和我一起组乐队吧。</span>
+      <span class="marquee-item"><strong>为什么要演奏春日影！</strong></span>
+      <span class="marquee-item">有趣的女人。</span>
+      <span class="marquee-item"><strong>灯的歌词，由我来谱成曲。</strong></span>
+      <span class="marquee-item">哪怕满身泥泞，也要唱给此刻听见的人。</span>
+      <span class="marquee-item"><strong>迷子でもいい、迷子でも進め。</strong></span>
+      <span class="marquee-item">一辈子，和我一起组乐队吧。</span>
+      <span class="marquee-item"><strong>为什么要演奏春日影！</strong></span>
+      <span class="marquee-item">有趣的女人。</span>
+      <span class="marquee-item"><strong>灯的歌词，由我来谱成曲。</strong></span>
+      <span class="marquee-item">哪怕满身泥泞，也要唱给此刻听见的人。</span>
+    </div>
+    <div class="marquee-track is-rev">
+      <span class="marquee-item">HARUHIKAGE / 春日影</span>
+      <span class="marquee-item"><strong>MODOKU GA OSOU / 猛独が襲う</strong></span>
+      <span class="marquee-item">UTAKOTOBA / 詩超絆</span>
+      <span class="marquee-item"><strong>MAYOIUTA / 迷星叫</strong></span>
+      <span class="marquee-item">EGAKU MIRAI / エガクミライ</span>
+      <span class="marquee-item"><strong>SHIZUKO SOU / 静降想</strong></span>
+      <span class="marquee-item">HARUHIKAGE / 春日影</span>
+      <span class="marquee-item"><strong>MODOKU GA OSOU / 猛独が襲う</strong></span>
+      <span class="marquee-item">UTAKOTOBA / 詩超絆</span>
+      <span class="marquee-item"><strong>MAYOIUTA / 迷星叫</strong></span>
+      <span class="marquee-item">EGAKU MIRAI / エガクミライ</span>
+      <span class="marquee-item"><strong>SHIZUKO SOU / 静降想</strong></span>
+    </div>
+  </section>
+
+  <section id="members" class="section container reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">MEMBERS / 05</div>
+        <h2 class="sec-title">五个迷路的灵魂</h2>
+      </div>
+      <p class="sec-desc">移动鼠标感受 3D 全息倾角与聚光灯追踪，点击任意成员卡片即可将整站氛围切换为她的官方应援色。</p>
+    </div>
+
+    <div class="members-grid">
+      <article class="member-card is-active" data-member="tomori" style="--m-color:#77bbdd;--m-rgb:119,187,221">
+        <div class="member-art"><img src="img/char-tomori.webp" alt="高松燈"></div>
+        <div class="member-info">
+          <div class="member-role">VOCAL</div>
+          <h3 class="member-name">高松 燈</h3>
+          <p class="member-quote">想成为人类，想把笨拙的词唱成光。</p>
+        </div>
+      </article>
+      <article class="member-card" data-member="anon" style="--m-color:#ff8899;--m-rgb:255,136,153">
+        <div class="member-art"><img src="img/char-anon.webp" alt="千早愛音"></div>
+        <div class="member-info">
+          <div class="member-role">GUITAR</div>
+          <h3 class="member-name">千早 愛音</h3>
+          <p class="member-quote">爱面子又怕冷场，却从未真正松开大家的手。</p>
+        </div>
+      </article>
+      <article class="member-card" data-member="rana" style="--m-color:#77dd77;--m-rgb:119,221,119">
+        <div class="member-art"><img src="img/char-rana.webp" alt="要楽奈"></div>
+        <div class="member-info">
+          <div class="member-role">LEAD GUITAR</div>
+          <h3 class="member-name">要 楽奈</h3>
+          <p class="member-quote">自由来去的野猫，只为动人的琴声驻足。</p>
+        </div>
+      </article>
+      <article class="member-card" data-member="soyo" style="--m-color:#ffdd88;--m-rgb:255,221,136">
+        <div class="member-art"><img src="img/char-soyo.webp" alt="長崎そよ"></div>
+        <div class="member-info">
+          <div class="member-role">BASS</div>
+          <h3 class="member-name">長崎 そよ</h3>
+          <p class="member-quote">放下旧日幻影后，用沉稳低音托住此刻。</p>
+        </div>
+      </article>
+      <article class="member-card" data-member="taki" style="--m-color:#8e8ecf;--m-rgb:142,142,207">
+        <div class="member-art"><img src="img/char-taki.webp" alt="椎名立希"></div>
+        <div class="member-info">
+          <div class="member-role">DRUMS</div>
+          <h3 class="member-name">椎名 立希</h3>
+          <p class="member-quote">嘴硬心软的作曲人，把鼓点敲给灯的词。</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="member-spotlight">
+      <div id="spot-tag" class="spot-tag">高松 燈 / Vocal</div>
+      <div class="spot-body">
+        <h3 id="spot-title">「只要迷路着，也要往前迈步」</h3>
+        <p id="spot-bio"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="music" class="section container reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">LIVE DISCOGRAPHY</div>
+        <h2 class="sec-title">夜色音轨与实时频谱</h2>
+      </div>
+      <p class="sec-desc">直连博客本地收录的四首 MyGO!!!!! 曲目，借助 Web Audio API AnalyserNode 驱动 40 段实时律动频谱。</p>
+    </div>
+
+    <div class="audio-panel">
+      <div class="spectrum-box">
+        <div class="now-playing">
+          <div class="track-meta">
+            <h3 id="track-title">春日影</h3>
+            <p id="track-sub">MyGO!!!!! / 记忆与执念的起点</p>
+          </div>
+          <button id="audio-play-btn" class="play-btn" type="button" aria-label="播放或暂停" data-magnetic>▶</button>
+        </div>
+        <canvas id="spectrum-canvas" aria-label="实时音频频谱"></canvas>
+        <div class="progress-row">
+          <span id="time-cur">00:00</span>
+          <input id="audio-seek" class="seek-bar" type="range" min="0" max="100" value="0" aria-label="播放进度">
+          <span id="time-dur">00:00</span>
+        </div>
+      </div>
+
+      <div id="track-list" class="track-list" aria-label="曲目列表"></div>
+    </div>
+  </section>
+
+  <section id="scenes" class="section container reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">EPISODE ARCHIVE</div>
+        <h2 class="sec-title">剧集名场面画廊</h2>
+      </div>
+      <p class="sec-desc">精选自官方剧照的六处转折点，点击任意画面可放大沉浸查看。</p>
+    </div>
+
+    <div class="bento-grid">
+      <figure class="bento-card is-wide">
+        <img src="img/scene-ep07.webp" alt="EP07 春日影舞台" loading="lazy">
+        <figcaption class="bento-cap"><span class="bento-ep">EP 07</span><span class="bento-text">灯火下的第一次合奏与春日影</span></figcaption>
+      </figure>
+      <figure class="bento-card is-wide">
+        <img src="img/scene-ep10.webp" alt="EP10 诗超绊" loading="lazy">
+        <figcaption class="bento-cap"><span class="bento-ep">EP 10</span><span class="bento-text">把散落的五个人唱回舞台的诗超绊</span></figcaption>
+      </figure>
+      <figure class="bento-card">
+        <img src="img/scene-ep03.webp" alt="EP03 旧日回响" loading="lazy">
+        <figcaption class="bento-cap"><span class="bento-ep">EP 03</span><span class="bento-text">一切记忆开始的地方</span></figcaption>
+      </figure>
+      <figure class="bento-card">
+        <img src="img/scene-ep08.webp" alt="EP08 雨夜对峙" loading="lazy">
+        <figcaption class="bento-cap"><span class="bento-ep">EP 08</span><span class="bento-text">雨声里说不出口的执念</span></figcaption>
+      </figure>
+      <figure class="bento-card">
+        <img src="img/scene-ep12.webp" alt="EP12 迷路日々" loading="lazy">
+        <figcaption class="bento-cap"><span class="bento-ep">EP 12</span><span class="bento-text">真正属于五人的舞台</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="site-footer container">
+    <div class="footer-links">
+      <a href="/">返回 waxenのblog</a>
+      <a href="/play/">返回星音回廊</a>
+      <a href="/anon/">爱音单页站</a>
+    </div>
+    <p>素材来源：BanG Dream! It's MyGO!!!!! 官方网站公开宣传图 / 仅作个人博客彩蛋展示</p>
+  </footer>
+</div>
+
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="查看大图">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="assets/mygo.js?v=3" defer></script>
+</body>
+</html>
