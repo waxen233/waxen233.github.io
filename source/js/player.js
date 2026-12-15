@@ -1,8 +1,12 @@
 /* 站内音乐播放器（dock 形态）：默认一颗唱片，点开长成播放条 */
 (function () {
+  'use strict'
+
   var API = 'https://api.injahow.cn/meting/'
   var SERVER = 'tencent'
-  var PLAYLIST = '9812067108' /* 用户自己的 QQ 音乐歌单 */
+  var PLAYLIST = '9812067108'
+  var VOL_KEY = 'player-vol2'
+  var POS_KEY = 'player-pos'
 
   var ICON_VOL_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
   var ICON_VOL_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
@@ -21,6 +25,15 @@
   var root = null
   var open = false
   var listeners = []
+  var paintVolUI = function () {}
+  var errorStreak = 0
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key) } catch (e) { return null }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, val) } catch (e) {}
+  }
 
   function state() {
     var s = songs[index] || null
@@ -64,6 +77,7 @@
 
   function syncButton() {
     var playing = !audio.paused
+    if (playing) errorStreak = 0
     qa('[data-play]').forEach(function (n) { n.innerHTML = playing ? ICON.pause : ICON.play })
     if (playing) root.setAttribute('data-playing', '')
     else root.removeAttribute('data-playing')
@@ -90,6 +104,9 @@
     else audio.pause()
   }
 
+  var drag = null
+  var suppressClick = false
+
   function build() {
     root.innerHTML =
       '<div class="pl-dock-disc" data-disc></div>' +
@@ -112,7 +129,6 @@
       if (suppressClick) return
       open = !open
       root.toggleAttribute('data-open', open)
-      /* 只有第一次点开时才自动开始播放；之后点它只管展开/收起 */
       if (open && firstOpen) {
         firstOpen = false
         toggle()
@@ -129,9 +145,8 @@
       if (audio.duration) audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration
     })
 
-    /* ---------- 音量：自绘滑块 + 拖到两端会像橡胶一样拉伸再弹回 ---------- */
-    var VOL_KEY = 'player-vol2'
-    var savedVol = parseFloat(localStorage.getItem(VOL_KEY))
+    /* 音量：自绘滑块 + 越界弹性拉伸 */
+    var savedVol = parseFloat(storageGet(VOL_KEY))
     if (!(savedVol >= 0 && savedVol <= 1)) savedVol = 0.35
     var volEl = q('[data-vol]')
     var volFill = q('.pl-vol-fill')
@@ -141,7 +156,7 @@
 
     audio.volume = savedVol
 
-    function paintVol() {
+    paintVolUI = function () {
       var muted = audio.muted
       var v = muted ? 0 : audio.volume
       volFill.style.width = (v * 100).toFixed(2) + '%'
@@ -153,11 +168,10 @@
       v = Math.max(0, Math.min(1, v))
       audio.muted = false
       audio.volume = v
-      if (save) localStorage.setItem(VOL_KEY, String(v))
-      paintVol()
+      if (save) storageSet(VOL_KEY, String(v))
+      paintVolUI()
     }
 
-    /* 拖动时允许视觉上越界拉伸（最多 12%），松手弹回 */
     function stretch(over) {
       var k = 1 + Math.min(0.12, Math.abs(over) * 0.35)
       volThumb.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(3) + ')'
@@ -171,6 +185,19 @@
       return Math.max(0, Math.min(1, raw))
     }
 
+    function onVolMove(e) {
+      if (!volDragging) return
+      setVol(volFromX(e.clientX), false)
+    }
+    function onVolUp() {
+      volDragging = false
+      storageSet(VOL_KEY, String(audio.volume))
+      volEl.classList.remove('is-over')
+      volThumb.style.transform = 'translate(-50%, -50%) scale(1)'
+      window.removeEventListener('pointermove', onVolMove)
+      window.removeEventListener('pointerup', onVolUp)
+    }
+
     volEl.addEventListener('pointerdown', function (e) {
       e.stopPropagation()
       volDragging = true
@@ -178,30 +205,17 @@
       window.addEventListener('pointermove', onVolMove)
       window.addEventListener('pointerup', onVolUp)
     })
-    function onVolMove(e) {
-      if (!volDragging) return
-      setVol(volFromX(e.clientX), false)
-    }
-    function onVolUp() {
-      volDragging = false
-      localStorage.setItem(VOL_KEY, String(audio.volume))
-      volEl.classList.remove('is-over')
-      volThumb.style.transform = 'translate(-50%, -50%) scale(1)'
-      window.removeEventListener('pointermove', onVolMove)
-      window.removeEventListener('pointerup', onVolUp)
-    }
     volEl.addEventListener('click', function (e) { e.stopPropagation() })
 
     muteBtn.addEventListener('click', function (e) {
       e.stopPropagation()
       audio.muted = !audio.muted
-      paintVol()
+      paintVolUI()
     })
-    paintVol()
+    paintVolUI()
 
     document.addEventListener('click', function (e) {
       if (!open) return
-      /* 音乐页点歌后不要再把刚展开的 dock 收回去 */
       if (e.target && e.target.closest && e.target.closest('#music-app')) return
       if (!root.contains(e.target)) {
         open = false
@@ -210,12 +224,7 @@
     })
   }
 
-
   /* ---------- 拖动 ---------- */
-  var POS_KEY = 'player-pos'
-  var drag = null
-  var suppressClick = false
-
   function clampPos(l, t) {
     var w = root.offsetWidth
     var h = root.offsetHeight
@@ -231,24 +240,19 @@
   }
 
   function savePos() {
-    try {
-      localStorage.setItem(POS_KEY, JSON.stringify({
-        l: parseInt(root.style.left, 10) || 22,
-        t: parseInt(root.style.top, 10) || 0
-      }))
-    } catch (e) {}
+    storageSet(POS_KEY, JSON.stringify({
+      l: parseInt(root.style.left, 10) || 22,
+      t: parseInt(root.style.top, 10) || 0
+    }))
   }
 
   function restorePos() {
-    var raw = null
-    try { raw = localStorage.getItem(POS_KEY) } catch (e) {}
+    var raw = storageGet(POS_KEY)
     if (!raw) return
     try {
       var p = JSON.parse(raw)
       var r = root.getBoundingClientRect()
-      var l = p.l
-      var t = p.t !== undefined ? p.t : r.top
-      var c = clampPos(l, t)
+      var c = clampPos(p.l, p.t !== undefined ? p.t : r.top)
       applyPos(c[0], c[1])
     } catch (e) {}
   }
@@ -257,7 +261,6 @@
     root.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return
       if (e.target.closest('.pl-btn, .pl-bar, .pl-volume, .pl-vol')) return
-
       var r = root.getBoundingClientRect()
       drag = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, moved: false }
       suppressClick = false
@@ -288,6 +291,12 @@
       drag = null
       root.style.cursor = ''
     })
+
+    window.addEventListener('resize', function () {
+      if (!root.style.left) return
+      var c = clampPos(parseInt(root.style.left, 10) || 22, parseInt(root.style.top, 10) || 0)
+      applyPos(c[0], c[1])
+    })
   }
 
   function boot() {
@@ -303,12 +312,16 @@
     audio.addEventListener('play', syncButton)
     audio.addEventListener('pause', syncButton)
     audio.addEventListener('ended', function () { load(index + 1, true) })
+    audio.addEventListener('error', function () {
+      if (!songs.length || audio.paused) return
+      errorStreak += 1
+      if (errorStreak < Math.min(3, songs.length)) load(index + 1, true)
+    })
 
     build()
     restorePos()
     makeDraggable()
 
-    /* 给音乐页用的最小控制接口，复用同一个 audio，避免出现第二只播放器 */
     window.__sitePlayer = {
       play: function (i) {
         if (!songs.length) return false
@@ -317,7 +330,7 @@
         load(i, true)
         return true
       },
-      toggle: function () { toggle() },
+      toggle: toggle,
       next: function () { load(index + 1, true) },
       prev: function () { load(index - 1, true) },
       seek: function (t) {
@@ -328,8 +341,11 @@
       },
       setVolume: function (v) {
         if (!audio || !isFinite(v)) return
-        audio.volume = Math.max(0, Math.min(1, v))
+        v = Math.max(0, Math.min(1, v))
+        audio.volume = v
         audio.muted = false
+        storageSet(VOL_KEY, String(v))
+        paintVolUI()
         notify()
       },
       current: function () { return index },
@@ -347,14 +363,14 @@
       }
     }
 
-    /* 优先用本地清单（source/music/list.json），没有才退回 Meting 歌单 */
+    /* 优先本地清单（source/music/list.json），失败退回 Meting 歌单 */
     fetch('/music/list.json', { cache: 'no-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('no-list')
         return r.json()
       })
       .then(function (list) {
-        if (!list || !list.length) throw new Error('empty')
+        if (!Array.isArray(list) || !list.length) throw new Error('empty')
         songs = list
         load(0, false)
       })

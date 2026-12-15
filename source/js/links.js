@@ -1,7 +1,18 @@
+/* 友链页：渲染 Halo 同步快照 /links/data.json + 接 Halo 原生自助申请接口 */
 (function () {
   'use strict'
 
   var HALO_API = 'https://halo.waxen233.top/apis/api.link.halo.run/v1alpha1'
+  var FETCH_TIMEOUT = 8000
+  var PROBLEM_MESSAGES = {
+    '400 https://halo.run/probs/invalid-link-application': '内容有点问题，检查一下地址和名称。',
+    '400 https://halo.run/probs/invalid-link-application-captcha': '验证码错误或已过期。',
+    '403 https://halo.run/probs/link-application-disabled': '申请通道还没开。',
+    '409 https://halo.run/probs/duplicate-link-application': '这个站点已经申请过了。',
+    '409 https://halo.run/probs/link-application-capacity-reached': '待审核已经排满了，晚点再来。',
+    '429 https://halo.run/probs/request-not-permitted': '提交太频繁，歇一会儿再试。',
+    '503 https://halo.run/probs/link-application-unavailable': '服务暂时不可用。'
+  }
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -14,7 +25,14 @@
 
   function initial(name) {
     var text = String(name || '').trim()
-    return text ? text.charAt(0).toUpperCase() : '·'
+    return text ? text.charAt(0).toUpperCase() : '链'
+  }
+
+  function fetchWithTimeout(url, options) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null
+    var id = setTimeout(function () { if (ctrl) ctrl.abort() }, FETCH_TIMEOUT)
+    var opts = Object.assign({ signal: ctrl ? ctrl.signal : undefined }, options || {})
+    return fetch(url, opts).finally(function () { clearTimeout(id) })
   }
 
   function card(link) {
@@ -84,6 +102,7 @@
     var submit = section.querySelector('.links-apply-submit')
     var status = section.querySelector('.links-apply-status')
     var challengeId = null
+    var submitting = false
 
     function setStatus(text, kind) {
       status.textContent = text || ''
@@ -94,7 +113,7 @@
       challengeId = null
       image.removeAttribute('src')
       setStatus('正在取验证码…')
-      return fetch(HALO_API + '/link-applications/captcha', {
+      return fetchWithTimeout(HALO_API + '/link-applications/captcha', {
         method: 'POST',
         credentials: 'omit',
         headers: { Accept: 'application/json' }
@@ -115,13 +134,13 @@
           submit.disabled = false
         })
         .catch(function (error) {
-          if (error && error.closed) {
-            setStatus('申请通道还没开，可以先去留言板找我。', 'error')
-            submit.disabled = true
-          } else {
-            setStatus('验证码加载失败，点「换一张」重试。', 'error')
-            submit.disabled = true
-          }
+          setStatus(
+            error && error.closed
+              ? '申请通道还没开，可以先去留言板找我。'
+              : '验证码加载失败，点「换一张」重试。',
+            'error'
+          )
+          submit.disabled = true
         })
     }
 
@@ -145,6 +164,7 @@
 
     form.addEventListener('submit', function (event) {
       event.preventDefault()
+      if (submitting) return
       var data = new FormData(form)
       var fields = {
         url: String(data.get('url') || '').trim(),
@@ -173,10 +193,11 @@
         return
       }
 
+      submitting = true
       submit.disabled = true
       setStatus('正在提交…')
 
-      fetch(HALO_API + '/link-applications', {
+      fetchWithTimeout(HALO_API + '/link-applications', {
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -199,16 +220,7 @@
           }
           return response.json().then(function (problem) {
             var key = String(problem.status) + ' ' + String(problem.type)
-            var messages = {
-              '400 https://halo.run/probs/invalid-link-application': '内容有点问题，检查一下地址和名称。',
-              '400 https://halo.run/probs/invalid-link-application-captcha': '验证码错误或已过期。',
-              '403 https://halo.run/probs/link-application-disabled': '申请通道还没开。',
-              '409 https://halo.run/probs/duplicate-link-application': '这个站点已经申请过了。',
-              '409 https://halo.run/probs/link-application-capacity-reached': '待审核已经排满了，晚点再来。',
-              '429 https://halo.run/probs/request-not-permitted': '提交太频繁，歇一会儿再试。',
-              '503 https://halo.run/probs/link-application-unavailable': '服务暂时不可用。'
-            }
-            throw new Error(messages[key] || '提交失败，请稍后再试。')
+            throw new Error(PROBLEM_MESSAGES[key] || '提交失败，请稍后再试。')
           })
         })
         .catch(function (error) {
@@ -216,6 +228,7 @@
           refreshCaptcha()
         })
         .finally(function () {
+          submitting = false
           submit.disabled = false
         })
     })
@@ -249,7 +262,7 @@
     if (!app || app.dataset.loaded === '1' || app.dataset.loading === '1') return
     app.dataset.loading = '1'
 
-    fetch('/links/data.json?t=' + Date.now(), { cache: 'no-store' })
+    fetchWithTimeout('/links/data.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status)
         return response.json()
@@ -270,4 +283,4 @@
   window.__linksInit = init
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
   else init()
-})();
+})()

@@ -1,16 +1,15 @@
 /* 站内搜索：MiniSearch（懒加载）+ 构建期索引 /search/index.json
-   只在搜索页加载库和索引，别的页面零开销。swup 换页后会重新调用 init。 */
+   只在搜索页加载库和索引，别的页面零开销。swup 换页后由 __searchInit 重挂。 */
 (function () {
+  'use strict'
+
   var LIB = '/js/minisearch.umd.js'
   var INDEX = '/search/index.json'
-  var miniPromise = null
-  var dataPromise = null
-  var engine = null
+  var enginePromise = null
 
   function loadScript(src) {
     if (window.MiniSearch) return Promise.resolve(window.MiniSearch)
-    if (miniPromise) return miniPromise
-    miniPromise = new Promise(function (resolve, reject) {
+    return new Promise(function (resolve, reject) {
       var s = document.createElement('script')
       s.src = src
       s.async = true
@@ -18,22 +17,48 @@
       s.onerror = function () { reject(new Error('minisearch load failed')) }
       document.head.appendChild(s)
     })
-    return miniPromise
   }
 
-  function loadIndex() {
-    if (dataPromise) return dataPromise
-    dataPromise = fetch(INDEX, { cache: 'force-cache' }).then(function (r) { return r.json() })
-    return dataPromise
+  function ensureEngine() {
+    if (enginePromise) return enginePromise
+    enginePromise = Promise.all([
+      loadScript(LIB),
+      fetch(INDEX, { cache: 'force-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status)
+        return r.json()
+      })
+    ]).then(function (res) {
+      var MiniSearch = res[0]
+      var data = res[1]
+      var engine = new MiniSearch({
+        fields: ['title', 'text', 'tags', 'categories'],
+        storeFields: ['title', 'url', 'text', 'date', 'tags', 'categories'],
+        searchOptions: {
+          tokenize: function (s) {
+            return s.split(/[\s,，。、；;:：!！?？"“”'‘’()（）]+/).filter(Boolean)
+          }
+        }
+      })
+      engine.addAll(data)
+      return engine
+    }).catch(function (err) {
+      enginePromise = null
+      throw err
+    })
+    return enginePromise
   }
 
   function escapeHtml(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
     })
   }
 
-  /* 把命中的词在摘要里标出来 */
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  }
+
+  /* 单次正则替换高亮命中词，避免多个词互相破坏 <mark> 标签 */
   function snippet(text, terms) {
     var lower = text.toLowerCase()
     var at = -1
@@ -43,13 +68,11 @@
     }
     if (at < 0) return escapeHtml(text.slice(0, 110)) + (text.length > 110 ? '…' : '')
     var start = Math.max(0, at - 36)
-    var piece = text.slice(start, start + 130)
-    var out = escapeHtml(piece)
-    terms.forEach(function (t) {
-      if (t.length < 2) return
-      var re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi')
-      out = out.replace(re, '<mark>$1</mark>')
-    })
+    var out = escapeHtml(text.slice(start, start + 130))
+    var usable = terms.filter(function (t) { return t.length >= 2 }).map(escapeRegExp)
+    if (usable.length) {
+      out = out.replace(new RegExp('(' + usable.join('|') + ')', 'gi'), '<mark>$1</mark>')
+    }
     return (start > 0 ? '…' : '') + out + (start + 130 < text.length ? '…' : '')
   }
 
@@ -58,17 +81,16 @@
       box.innerHTML = '<div class="search-empty">没找到。换个词试试，或者只搜一个字。</div>'
       return
     }
-    var html = ''
-    for (var i = 0; i < list.length; i++) {
-      var r = list[i]
-      html += '<a class="search-item" href="' + r.url + '">' +
-        '<div class="search-title">' + escapeHtml(r.title) + '</div>' +
-        '<div class="search-snippet">' + snippet(r.text, terms) + '</div>' +
-        '<div class="search-meta">' + escapeHtml(r.date || '') +
-        (r.categories && r.categories.length ? ' · ' + escapeHtml(r.categories.join(' ')) : '') +
-        '</div></a>'
-    }
-    box.innerHTML = html
+    box.innerHTML = list.map(function (r) {
+      var cats = r.categories && r.categories.length ? ' / ' + escapeHtml(r.categories.join(' ')) : ''
+      return (
+        '<a class="search-item" href="' + escapeHtml(r.url) + '">' +
+          '<div class="search-title">' + escapeHtml(r.title) + '</div>' +
+          '<div class="search-snippet">' + snippet(r.text || '', terms) + '</div>' +
+          '<div class="search-meta">' + escapeHtml(r.date || '') + cats + '</div>' +
+        '</a>'
+      )
+    }).join('')
   }
 
   function init() {
@@ -79,6 +101,7 @@
 
     var hint = document.getElementById('search-hint')
     var timer = null
+    var readyEngine = null
 
     function query() {
       var q = input.value.trim()
@@ -87,9 +110,9 @@
         if (hint) hint.textContent = '输入关键词，支持多词'
         return
       }
-      if (!engine) return
+      if (!readyEngine) return
       var terms = q.split(/\s+/).filter(Boolean)
-      var hits = engine.search(q, {
+      var hits = readyEngine.search(q, {
         prefix: true,
         fuzzy: 0.2,
         boost: { title: 3, tags: 2, categories: 1.5 },
@@ -104,17 +127,9 @@
       timer = setTimeout(query, 120)
     })
 
-    Promise.all([loadScript(LIB), loadIndex()]).then(function (res) {
-      var MiniSearch = res[0]
-      var data = res[1]
-      engine = new MiniSearch({
-        fields: ['title', 'text', 'tags', 'categories'],
-        storeFields: ['title', 'url', 'text', 'date', 'tags', 'categories'],
-        searchOptions: { tokenize: function (s) { return s.split(/[\s,，。、；;:：!！?？"“”'‘’()（）]+/).filter(Boolean) } }
-      })
-      engine.addAll(data)
+    ensureEngine().then(function (engine) {
+      readyEngine = engine
       if (input.value.trim()) query()
-      // 页面带 ?q= 时直接搜
       var m = location.search.match(/[?&]q=([^&]+)/)
       if (m) {
         input.value = decodeURIComponent(m[1].replace(/\+/g, ' '))

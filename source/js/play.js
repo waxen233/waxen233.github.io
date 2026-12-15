@@ -11,6 +11,7 @@
   var KEY_NAME = 'waxen-2048-name';
   var RANK_API = 'https://halo.waxen233.top/rank-api'; // 排行榜地址，留空则整个上榜入口不出现
   var RANK_MIN = 128;
+  var FETCH_TIMEOUT = 8000;
 
   var UNLOCKS = [
     {
@@ -59,6 +60,13 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* ignore */ }
   }
 
+  function fetchWithTimeout(url, options) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var id = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, FETCH_TIMEOUT);
+    var opts = Object.assign({ signal: ctrl ? ctrl.signal : undefined }, options || {});
+    return fetch(url, opts).finally(function () { window.clearTimeout(id); });
+  }
+
   function init() {
     var root = document.getElementById('play-2048');
     if (!root) return;
@@ -77,7 +85,6 @@
     var againBtn = document.getElementById('p-again');
     var newBtn = document.getElementById('p-new');
     var pauseBtn = document.getElementById('p-pause');
-    var stickersEl = document.getElementById('p-stickers');
     var cardsEl = document.getElementById('p-cards');
     var collectionEl = root.querySelector('.p-collection');
     var modal = document.getElementById('p-modal');
@@ -123,8 +130,6 @@
     var paused = false;
     var manualPaused = false;
     var timers = new Set();
-    var stickerQueue = [];
-    var stickerBusy = false;
     var pointerStart = null;
     var toastQueue = [];
     var toastBusy = false;
@@ -132,6 +137,13 @@
     var encourageTimer = null;
     var encourageIndex = 0;
     var moveCount = 0;
+    var boundCleanups = [];
+
+    function on(target, event, handler) {
+      if (!target) return;
+      target.addEventListener(event, handler);
+      boundCleanups.push(function () { target.removeEventListener(event, handler); });
+    }
 
     var ENCOURAGE = [
       '别急，先把眼前这一格看好。',
@@ -451,7 +463,7 @@
     function loadRank(mine, page) {
       if (!RANK_API || !rankList) return;
       var target = Math.max(1, page || 1);
-      fetch(rankUrl('/top?page=' + target + '&size=' + rankSize), { cache: 'no-store' })
+      fetchWithTimeout(rankUrl('/top?page=' + target + '&size=' + rankSize), { cache: 'no-store' })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
           if (data && Array.isArray(data.board)) {
@@ -461,28 +473,9 @@
         .catch(function () { /* 榜拉不到就不显示，不影响玩 */ });
     }
 
-    if (rankSend) {
-      rankSend.addEventListener('click', function () { submitScore(true); });
-    }
-    if (rankName) {
-      rankName.addEventListener('input', function () {
-        if (rankNote) rankNote.hidden = true;
-      });
-    }
-    if (rankPrev) {
-      rankPrev.addEventListener('click', function () {
-        if (rankPage > 1) loadRank(rankMine, rankPage - 1);
-      });
-    }
-    if (rankNext) {
-      rankNext.addEventListener('click', function () {
-        loadRank(rankMine, rankPage + 1);
-      });
-    }
-
     function readySubmit() {
       if (!RANK_API || !submitBox || !sendBtn) return;
-      if (score < RANK_MIN) return;
+      if (score < RANK_MIN || rankSubmitted) return;
       if (nameInput) nameInput.value = readJSON(KEY_NAME, '') || '';
       submitBox.hidden = false;
       if (submitNote) submitNote.hidden = true;
@@ -508,7 +501,7 @@
         note.textContent = '正在提交…';
         note.hidden = false;
       }
-      fetch(rankUrl('/score'), {
+      fetchWithTimeout(rankUrl('/score'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name, score: score }),
@@ -519,7 +512,7 @@
           if (!res.ok || !res.data || !res.data.ok) {
             var msg = res.data && res.data.error;
             if (note) {
-              note.textContent = msg === 'rate_limited' ? '提交太快了，等一分钟再试。'
+              note.textContent = (msg === 'rate_limited' || msg === 'rate_limited_hour') ? '提交太快了，歇一会儿再试。'
                 : msg === 'bad_name' ? '名字只能用文字和数字，12 个字以内。'
                 : '没提交成功，过会儿再试。';
               note.hidden = false;
@@ -649,8 +642,6 @@
       manualPaused = false;
       pauseBtn.textContent = '暂停';
       pauseBtn.setAttribute('aria-pressed', 'false');
-      stickerQueue = [];
-      stickerBusy = false;
       toastQueue = [];
       toastBusy = false;
       moveCount = 0;
@@ -703,6 +694,7 @@
     }
 
     // 静态槽位
+    boardEl.textContent = '';
     for (var r = 0; r < SIZE; r++) {
       for (var c = 0; c < SIZE; c++) {
         var slot = document.createElement('div');
@@ -713,37 +705,42 @@
       }
     }
 
-    boardEl.addEventListener('pointerdown', pointerDown);
-    boardEl.addEventListener('pointerup', pointerUp);
-    boardEl.addEventListener('pointercancel', function () { pointerStart = null; });
-    document.addEventListener('keydown', keyHandler);
-    newBtn.addEventListener('click', reset);
-    pauseBtn.addEventListener('click', togglePause);
-    againBtn.addEventListener('click', reset);
-    modalClose.addEventListener('click', closeModal);
-    modal.addEventListener('click', modalBackdrop);
+    on(boardEl, 'pointerdown', pointerDown);
+    on(boardEl, 'pointerup', pointerUp);
+    on(boardEl, 'pointercancel', function () { pointerStart = null; });
+    on(document, 'keydown', keyHandler);
+    on(newBtn, 'click', reset);
+    on(pauseBtn, 'click', togglePause);
+    on(againBtn, 'click', reset);
+    on(modalClose, 'click', closeModal);
+    on(modal, 'click', modalBackdrop);
+    on(rankSend, 'click', function () { submitScore(true); });
+    on(sendBtn, 'click', function () { submitScore(false); });
+    on(rankName, 'input', function () { if (rankNote) rankNote.hidden = true; });
+    on(rankName, 'keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitScore(true);
+      }
+    });
+    on(nameInput, 'keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitScore(false);
+      }
+    });
+    on(rankPrev, 'click', function () { if (rankPage > 1) loadRank(rankMine, rankPage - 1); });
+    on(rankNext, 'click', function () { loadRank(rankMine, rankPage + 1); });
 
     reset();
-
-
-    if (sendBtn) sendBtn.addEventListener('click', submitScore);
-    if (nameInput) {
-      nameInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitScore(e.target === rankName);
-        }
-      });
-    }
     loadRank(readJSON(KEY_NAME, '') || '');
 
     activeCleanup = function () {
       clearTimers();
       if (encourageTimer) window.clearTimeout(encourageTimer);
       encourageTimer = null;
-      document.removeEventListener('keydown', keyHandler);
-      pauseBtn.removeEventListener('click', togglePause);
-      modal.removeEventListener('click', modalBackdrop);
+      boundCleanups.forEach(function (fn) { fn(); });
+      boundCleanups = [];
       modal.hidden = true;
       toast.hidden = true;
     };

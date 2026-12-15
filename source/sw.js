@@ -1,15 +1,15 @@
-/* 站点的离线层：只做两件事
+/* 站点的离线层：
    1. 页面(HTML)走网络优先，网络不行时用上次存下的副本
-   2. 静态资源(css/js/字体/图片)走缓存优先，后台悄悄更新
-   视频和音乐不进缓存，太大。第三方请求一律不拦。 */
-const VERSION = 'v1'
+   2. 静态资源(css/js/字体/图片)走缓存优先，后台更新
+   视频、音乐、widgets、动态 JSON 快照不进缓存；第三方请求一律不拦。 */
+const VERSION = 'v2'
 const HTML_CACHE = 'html-' + VERSION
 const ASSET_CACHE = 'asset-' + VERSION
 const MAX_ASSETS = 120
 
-const SKIP = [/\/video\//, /\/music\//, /\/widgets\//]
+const SKIP = [/\/video\//, /\/music\//, /\/widgets\//, /\/data\.json$/]
 
-self.addEventListener('install', function (e) {
+self.addEventListener('install', function () {
   self.skipWaiting()
 })
 
@@ -44,8 +44,10 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(
       fetch(req)
         .then(function (res) {
-          var copy = res.clone()
-          caches.open(HTML_CACHE).then(function (c) { c.put(req, copy) })
+          if (res && res.ok) {
+            var copy = res.clone()
+            caches.open(HTML_CACHE).then(function (c) { c.put(req, copy) })
+          }
           return res
         })
         .catch(function () {

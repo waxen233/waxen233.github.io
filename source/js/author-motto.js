@@ -1,6 +1,8 @@
 /* 作者卡：把「文章 / 标签 / 分类」统计换成一句会打字的话。
-   参考 Ethereal 的 banner 打字机，但只在侧栏作者卡里跑，不碰首屏。 */
+   只在侧栏作者卡里跑，不碰首屏。 */
 (function () {
+  'use strict'
+
   var LINES = ['最短的捷径就是绕远路', '绕远路才是最短的捷径']
   var TYPE = 95
   var DEL = 42
@@ -17,7 +19,10 @@
 
   function boot() {
     var card = document.querySelector('#aside-content .card-info')
-    if (!card) return
+    if (!card) {
+      stop()
+      return
+    }
 
     var desc = card.querySelector('.author-info-description')
     if (!desc) {
@@ -28,7 +33,6 @@
       else card.appendChild(desc)
     }
 
-    /* swup 每次换页都会再调一次；同一张卡已经跑着就别把定时器清掉 */
     if (desc.dataset.mottoReady === '1') return
 
     stop()
@@ -55,6 +59,10 @@
     var deleting = false
 
     function tick() {
+      if (!desc.isConnected) {
+        stop()
+        return
+      }
       var line = LINES[index]
       if (!deleting) {
         char++
@@ -82,7 +90,6 @@
   }
 
   window.__mottoInit = boot
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot)
   else boot()
 })()
