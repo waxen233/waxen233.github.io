@@ -10,3 +10,5 @@ _interview/
 .env
 .vscode/
 .deploy_git/
+__pycache__/
+*.pyc
