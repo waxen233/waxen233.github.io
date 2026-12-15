@@ -16,6 +16,7 @@
 """
 import glob
 import os
+import re
 import shutil
 import sys
 import time
@@ -87,7 +88,6 @@ def patch(jar):
                     print('  已经打过补丁且版本相同，跳过：%s' % jar)
                     return False
                 # 已打过旧版本：只把 script 的 src 换成新版本
-                import re
                 new_html, n = re.subn(
                     r'https://waxen233\.top/js/halo-waxen-playlists\.js\?v=\d+',
                     SCRIPT_URL, html)

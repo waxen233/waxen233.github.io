@@ -8,12 +8,12 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const HALO = (process.env.HALO_URL || 'https://halo.waxen233.top').replace(/\/$/, '')
+const DEFAULT_HALO = (process.env.HALO_URL || 'https://halo.waxen233.top').replace(/\/$/, '')
 const UID = process.env.NCM_UID || '17299312155'
 const PLAYLIST_ID = process.env.NCM_PLAYLIST_ID || '18709047803'
-const API = `${HALO}/apis/api.ncm.halo.run/v1alpha1/public`
+const API_TIMEOUT_MS = 15000
 
-function normalize(text) {
+export function normalize(text) {
   return String(text || '')
     .normalize('NFKC')
     .toLowerCase()
@@ -21,7 +21,7 @@ function normalize(text) {
     .replace(/[\s\p{P}\p{S}]/gu, '')
 }
 
-function artistKey(text) {
+export function artistKey(text) {
   return String(text || '')
     .normalize('NFKC')
     .toLowerCase()
@@ -31,10 +31,64 @@ function artistKey(text) {
     .filter(Boolean)
 }
 
-async function api(name, params = {}) {
-  const url = new URL(`${API}/${name}`)
+export function matchSongs(songs, library) {
+  const matched = []
+  const missing = []
+
+  for (const song of songs) {
+    const title = song.name || song.mainTitle || ''
+    const artists = (song.ar || []).map((a) => a.name).filter(Boolean)
+    const titleKey = normalize(title)
+    let best = null
+    let bestScore = 0
+
+    for (const local of library) {
+      const localTitle = normalize(local.name)
+      if (!localTitle || !titleKey) continue
+      const titleScore =
+        localTitle === titleKey
+          ? 3
+          : localTitle.includes(titleKey) || titleKey.includes(localTitle)
+            ? 2
+            : 0
+      if (!titleScore) continue
+      const localArtists = artistKey(local.artist)
+      const artistScore = artists.some((a) => {
+        const na = normalize(a)
+        return na && localArtists.some((b) => b === na || b.includes(na) || na.includes(b))
+      })
+        ? 2
+        : 0
+      const score = titleScore + artistScore
+      if (score > bestScore) {
+        bestScore = score
+        best = local
+      }
+    }
+
+    if (best && bestScore >= 3) {
+      matched.push({
+        ...best,
+        haloId: String(song.id),
+        haloName: title,
+        haloArtist: artists.join(' / '),
+        haloPic: song.al?.picUrl || ''
+      })
+    } else {
+      missing.push({ id: String(song.id), name: title, artist: artists.join(' / ') })
+    }
+  }
+
+  return { matched, missing }
+}
+
+async function api(name, params = {}, haloUrl = DEFAULT_HALO) {
+  const url = new URL(`${haloUrl}/apis/api.ncm.halo.run/v1alpha1/public/${name}`)
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v))
-  const res = await fetch(url, { headers: { accept: 'application/json' } })
+  const res = await fetch(url, {
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS)
+  })
   if (!res.ok) throw new Error(`${name}: HTTP ${res.status} ${res.statusText}`)
   return res.json()
 }
@@ -45,44 +99,11 @@ async function main() {
   const playlist = detail.playlist || detail
   const tracks = await api('playlist_track_all', { id: PLAYLIST_ID, limit: 1000, offset: 0 })
   const songs = tracks.songs || []
-  const matched = []
-  const missing = []
-
-  for (const song of songs) {
-    const title = song.name || song.mainTitle || ''
-    const artists = (song.ar || []).map(a => a.name).filter(Boolean)
-    const titleKey = normalize(title)
-    let best = null
-    let bestScore = 0
-    for (const local of library) {
-      const localTitle = normalize(local.name)
-      if (!localTitle || !titleKey) continue
-      const titleScore = localTitle === titleKey ? 3 : localTitle.includes(titleKey) || titleKey.includes(localTitle) ? 2 : 0
-      if (!titleScore) continue
-      const localArtists = artistKey(local.artist)
-      const artistScore = artists.some(a => localArtists.some(b => a && (b === normalize(a) || b.includes(normalize(a)) || normalize(a).includes(b)))) ? 2 : 0
-      const score = titleScore + artistScore
-      if (score > bestScore) {
-        bestScore = score
-        best = local
-      }
-    }
-    if (best && bestScore >= 3) {
-      matched.push({
-        ...best,
-        haloId: String(song.id),
-        haloName: title,
-        haloArtist: artists.join(' / '),
-        haloPic: song.al?.picUrl || '',
-      })
-    } else {
-      missing.push({ id: String(song.id), name: title, artist: artists.join(' / ') })
-    }
-  }
+  const { matched, missing } = matchSongs(songs, library)
 
   const meta = {
     source: 'halo-plugin-ncm',
-    haloUrl: `${HALO}/music`,
+    haloUrl: `${DEFAULT_HALO}/music`,
     user: UID,
     playlistId: String(playlist.id || PLAYLIST_ID),
     playlistName: playlist.name || '',
@@ -90,16 +111,19 @@ async function main() {
     playlistTotal: Number(playlist.trackCount || songs.length),
     playableTotal: matched.length,
     missing,
-    updatedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   }
 
   await writeFile(path.join(ROOT, 'source/music/list.json'), JSON.stringify(matched, null, 2) + '\n', 'utf8')
   await writeFile(path.join(ROOT, 'source/music/meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8')
   console.log(`Halo 歌单「${meta.playlistName}」共 ${meta.playlistTotal} 首，本地可播放 ${meta.playableTotal} 首`)
-  if (missing.length) console.log('未匹配本地音频：' + missing.map(x => x.name).join('、'))
+  if (missing.length) console.log('未匹配本地音频：' + missing.map((x) => x.name).join('、'))
 }
 
-main().catch(err => {
-  console.error(err)
-  process.exit(1)
-})
+const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isCli) {
+  main().catch((err) => {
+    console.error(err)
+    process.exit(1)
+  })
+}
