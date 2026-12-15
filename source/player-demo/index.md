@@ -5,7 +5,7 @@ type: page
 comments: false
 ---
 
-<link rel="stylesheet" href="/css/player-demo.css?v=2">
+<link rel="stylesheet" href="/css/player-demo.css?v=b061ce04">
 <div id="pd-root" class="pd-root">
   <p class="pd-tip">四种风格，同一个歌单（先用公开歌单占位）。点一下试听，切到下一个时上一个会自动停。</p>
 
@@ -30,4 +30,4 @@ comments: false
   </section>
 </div>
 
-<script src="/js/player-demo.js?v=3"></script>
+<script src="/js/player-demo.js?v=f42bda00"></script>

@@ -4,29 +4,65 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { syncTargets } from '../tools/sync-asset-versions.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const read = (path) => readFileSync(resolve(root, path), 'utf8')
-const has = (path) => existsSync(resolve(root, path))
+const read = (p) => readFileSync(resolve(root, p), 'utf8')
+const has = (p) => existsSync(resolve(root, p))
 
 const pages = [
   'public/index.html',
   'public/moments/index.html',
   'public/links/index.html',
-  'public/album/index.html'
+  'public/album/index.html',
+  'public/play/index.html',
+  'public/search/index.html',
+  'public/about/index.html',
+  'public/archives/index.html',
+  'public/message/index.html',
+  'public/wishes/index.html',
+  'public/anon/index.html'
 ]
 
-test('关键页面已生成', () => {
+test('关键页面全部已生成', () => {
   for (const page of pages) {
     assert.ok(has(page), `${page} 不存在，先运行 npx hexo generate`)
   }
 })
 
-test('首页注入了核心脚本', () => {
+test('已删除的知识库页面不再生成', () => {
+  assert.ok(!has('public/docs/index.html'), '知识库已删除，不应再生成 public/docs/index.html')
+})
+
+test('首页注入了核心脚本且引用的本地静态资源全部存在', () => {
   const html = read('public/index.html')
-  for (const asset of ['/js/scroll-expand.js', '/js/swup-init.js', '/widgets/widgets.js']) {
+  for (const asset of [
+    '/css/scroll-expand.css',
+    '/js/scroll-expand.js',
+    '/js/swup-init.js',
+    '/js/stats-watchdog.js',
+    '/js/search.js',
+    '/widgets/widgets.js'
+  ]) {
     assert.ok(html.includes(asset), `首页缺少 ${asset}`)
   }
+
+  const localRefs = [...html.matchAll(/(?:href|src)="(\/(?:css|js|widgets)\/[^"?#]+)/g)].map((m) => m[1])
+  assert.ok(localRefs.length >= 15, '首页本地资源引用数量异常')
+  for (const ref of new Set(localRefs)) {
+    const outPath = `public/${ref.replace(/^\/+/, '')}`
+    assert.ok(has(outPath), `首页引用了不存在的构建产物: ${ref}`)
+  }
+})
+
+test('所有静态资源 ?v= 哈希与文件内容一致（无缓存版本遗漏）', () => {
+  const { changes, missing } = syncTargets({ root, checkOnly: true })
+  assert.deepEqual(missing, [], `存在丢失的静态资源引用: ${JSON.stringify(missing)}`)
+  assert.deepEqual(
+    changes,
+    [],
+    `静态资源 ?v= 过期，请运行 npm run assets:sync: ${JSON.stringify(changes)}`
+  )
 })
 
 test('瞬间页有挂载点和数据脚本', () => {
@@ -46,6 +82,26 @@ test('相册页是独立挂载的 React 页面', () => {
   const html = read('public/album/index.html')
   assert.ok(html.includes('data-widget="album"'), '相册页缺少 data-widget="album"')
   assert.ok(html.includes('/widgets/widgets.js'), '相册页缺少 widgets.js')
+  assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
+})
+
+test('小游戏页包含棋盘、排行榜与 /anon/ 防 swup 跳转链接', () => {
+  const html = read('public/play/index.html')
+  for (const marker of ['id="play-2048"', 'id="p-board"', 'id="p-rank"', 'href="/anon/" data-no-swup']) {
+    assert.ok(html.includes(marker), `小游戏页缺少 ${marker}`)
+  }
+})
+
+test('搜索索引已生成且结构有效', () => {
+  assert.ok(has('public/search/index.json'), '缺少 public/search/index.json')
+  const items = JSON.parse(read('public/search/index.json'))
+  assert.ok(Array.isArray(items) && items.length > 0, '搜索索引应为非空数组')
+  for (const item of items) {
+    assert.equal(typeof item.id, 'string')
+    assert.equal(typeof item.title, 'string')
+    assert.equal(typeof item.url, 'string')
+    assert.equal(typeof item.text, 'string')
+  }
 })
 
 test('瞬间数据是数组，字段可用于渲染', () => {
@@ -71,22 +127,48 @@ test('友链数据是分组数组，链接字段完整', () => {
   }
 })
 
-test('swup 重挂载清单覆盖自定义页面脚本', () => {
+test('swup 重挂载清单覆盖全部自定义页面脚本', () => {
   const source = read('source/js/swup-init.js')
-  for (const hook of ['__linksInit', '__momentsInit', '__mottoInit']) {
+  for (const hook of [
+    '__seReinit',
+    '__seDestroy',
+    '__smInit',
+    '__ctInit',
+    '__aboutTechInit',
+    '__awInit',
+    '__mottoInit',
+    '__momentsInit',
+    '__linksInit',
+    '__searchInit',
+    '__game2048Init',
+    '__game2048Destroy',
+    '__albumLinksInit',
+    '__nmInit',
+    '__ndInit',
+    '__statsWatchdogArm'
+  ]) {
     assert.ok(source.includes(hook), `swup-init.js 缺少 ${hook}`)
   }
 })
 
-test('第一方脚本语法可解析', () => {
-  const dir = resolve(root, 'source/js')
-  const files = readdirSync(dir)
+test('第一方 JS 与工具脚本语法全部可解析', () => {
+  const jsDir = resolve(root, 'source/js')
+  const jsFiles = readdirSync(jsDir)
     .filter((name) => name.endsWith('.js'))
-    .filter((name) => !['swup.umd.js', 'minisearch.umd.js'].includes(name))
+    .filter((name) => !['swup.umd.js', 'swup-preload.umd.js', 'minisearch.umd.js'].includes(name))
+    .map((name) => resolve(jsDir, name))
 
-  assert.ok(files.length >= 10, '第一方脚本数量异常')
-  for (const name of files) {
-    const file = resolve(dir, name)
+  const scriptFiles = readdirSync(resolve(root, 'scripts'))
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => resolve(root, 'scripts', name))
+
+  const toolFiles = readdirSync(resolve(root, 'tools'))
+    .filter((name) => name.endsWith('.mjs'))
+    .map((name) => resolve(root, 'tools', name))
+
+  const all = [...jsFiles, ...scriptFiles, ...toolFiles, resolve(root, 'source/sw.js')]
+  assert.ok(all.length >= 15, '第一方脚本数量异常')
+  for (const file of all) {
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' })
   }
 })
@@ -95,4 +177,10 @@ test('爱音站是独立静态页，没有被套上博客外壳', () => {
   const html = read('public/anon/index.html')
   assert.ok(html.includes('src="img/img-01-dc7a61a91940.jpg"'), '爱音站图片应走相对路径 img/')
   assert.ok(!html.includes('body-wrap'), '爱音站被 Hexo 当成页面渲染了，检查 _config.yml 的 skip_render')
+})
+
+test('文章页 Twikoo 备用源已对齐到 2.0.20', () => {
+  const postHtml = read('public/2026/12/12/静态站的后台是怎么接进来的/index.html')
+  assert.ok(postHtml.includes('twikoo/2.0.20'), '文章页 Twikoo 脚本版本应为 2.0.20')
+  assert.ok(!postHtml.includes('twikoo@2.0.17'), '文章页仍残留旧版 twikoo@2.0.17 备用源')
 })

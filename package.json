@@ -3,11 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "hexo generate",
+    "build": "node tools/sync-asset-versions.mjs --check && hexo generate",
     "clean": "hexo clean",
     "server": "hexo server",
+    "assets:sync": "node tools/sync-asset-versions.mjs",
+    "assets:check": "node tools/sync-asset-versions.mjs --check",
     "test": "node --test test/*.test.mjs",
     "test:smoke": "node --test test/smoke.test.mjs",
+    "test:unit": "node --test test/halo-sync.test.mjs",
+    "test:py": "python -m unittest discover -s test -p \"test_*.py\" -v",
+    "check": "npm run assets:check && npx hexo clean && npx hexo generate && npm test && npm run test:py",
     "halo:sync": "node tools/halo-sync.mjs",
     "halo:ncm": "node tools/halo-ncm-sync.mjs"
   },

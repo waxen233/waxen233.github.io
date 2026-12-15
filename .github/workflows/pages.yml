@@ -23,9 +23,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
+      - name: Verify asset version hashes
+        run: npm run assets:check
       - name: Sync Halo posts
         run: node tools/halo-sync.mjs
         env:
@@ -38,8 +40,10 @@ jobs:
           HALO_URL: https://halo.waxen233.top
 
       - run: npx hexo clean && npx hexo generate
-      - name: Smoke test
+      - name: Smoke & unit tests
         run: npm test
+      - name: Python service tests
+        run: python3 -m unittest discover -s test -p "test_*.py" -v
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
