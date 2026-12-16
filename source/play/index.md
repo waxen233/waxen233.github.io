@@ -2,7 +2,7 @@
 layout: false
 title: 星音回廊
 comments: false
-date: 2026-12-16 00:05:00
+date: 2026-12-16 12:30:00
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -13,11 +13,11 @@ date: 2026-12-16 00:05:00
 <meta name="robots" content="noindex">
 <title>星音回廊 | waxenのblog</title>
 <link rel="icon" href="/img/anon-icon.png">
-<link rel="stylesheet" href="/css/play.css?v=5be9b540">
+<link rel="stylesheet" href="/css/play.css?v=d1c8d0ea">
 </head>
 <body>
 <main id="aq-app" class="aq-app">
-<canvas id="game-canvas" class="aq-canvas" aria-label="星音回廊动作肉鸽画布"></canvas>
+<canvas id="game-canvas" class="aq-canvas" aria-label="星音回廊画布"></canvas>
 <header class="aq-hud-top">
 <div class="aq-hud-left">
 <a class="aq-pill aq-back" href="/" title="返回博客">返回博客</a>
@@ -32,14 +32,18 @@ date: 2026-12-16 00:05:00
 </div>
 <span id="aq-hp-text" class="aq-hp-text">100 / 100</span>
 </div>
-<div id="aq-char-tag" class="aq-char-tag">千早爱音 / 星光剑舞</div>
+<div class="aq-xp-wrap" title="拾取怪物掉落的星屑升级获取祝福与遗器">
+<span id="aq-lv-text" class="aq-lv-text">LV 1</span>
+<div class="aq-xp-track"><div id="aq-xp-fill" class="aq-xp-fill"></div></div>
+<span id="aq-xp-num" class="aq-xp-num">0/35</span>
+</div>
 </div>
 </div>
 <div class="aq-stage-pill">
 <span id="aq-mode-tag" class="aq-mode-tag">普通</span>
 <span id="aq-stage-num">1 / 10</span>
 <span class="aq-sep">/</span>
-<span id="aq-stage-name">初登夜台</span>
+<span id="aq-stage-name">月夜星庭</span>
 </div>
 </div>
 <div class="aq-hud-right">
@@ -50,13 +54,27 @@ date: 2026-12-16 00:05:00
 <button id="aq-restart-btn" class="aq-pill" type="button" title="返回选人重开">重开</button>
 </div>
 </header>
+<div id="aq-timer-pill" class="aq-timer-pill" hidden>
+<span id="aq-timer-label">生存倒计时</span>
+<strong id="aq-timer-val">00:36</strong>
+</div>
 <aside id="aq-relic-grid" class="aq-relic-grid" aria-label="右上角遗器装备格"></aside>
 <div id="aq-boss-bar" class="aq-boss-bar" hidden>
 <div class="aq-boss-head"><span id="aq-boss-name">Boss</span><span id="aq-boss-hp-text">100%</span></div>
 <div class="aq-boss-track"><div id="aq-boss-fill" class="aq-boss-fill"></div></div>
 </div>
-<div class="aq-ult-dock">
-<button id="aq-ult-orb" class="aq-ult-orb" type="button" title="满能量按 Q 或 E 释放大招">
+<div class="aq-skill-dock">
+<div class="aq-skill-row">
+<button id="aq-dash-orb" class="aq-skill-orb aq-dash-orb is-ready" type="button" title="按 Shift / 空格 / 右键 闪避">
+<svg class="aq-ult-svg" viewBox="0 0 88 88" aria-hidden="true">
+<circle class="aq-ult-track" cx="44" cy="44" r="38"></circle>
+<circle id="aq-dash-ring" class="aq-ult-ring aq-dash-ring" cx="44" cy="44" r="38" stroke-dasharray="238.76" stroke-dashoffset="0"></circle>
+</svg>
+<span class="aq-ult-key">Shift</span>
+<span id="aq-dash-pct" class="aq-ult-pct">就绪</span>
+<span class="aq-ult-label">闪避</span>
+</button>
+<button id="aq-ult-orb" class="aq-skill-orb aq-ult-orb" type="button" title="能量随时间积攒，满槽按 Q 或 E 释放大招">
 <svg class="aq-ult-svg" viewBox="0 0 88 88" aria-hidden="true">
 <circle class="aq-ult-track" cx="44" cy="44" r="38"></circle>
 <circle id="aq-ult-ring" class="aq-ult-ring" cx="44" cy="44" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76"></circle>
@@ -65,79 +83,81 @@ date: 2026-12-16 00:05:00
 <span id="aq-ult-pct" class="aq-ult-pct">0%</span>
 <span id="aq-ult-label" class="aq-ult-label">星海安可</span>
 </button>
-<div id="aq-banner" class="aq-banner">WASD 移动，左键/J 攻击，右键/Shift 闪避，Q/E 释放大招</div>
+</div>
+<div id="aq-banner" class="aq-banner">角色在地图限制区内自动锁敌攻击，怪物将从限制线外持续涌入，专注走位、闪避与拾取星屑升级</div>
 </div>
 <div id="aq-touch" class="aq-touch" aria-hidden="true">
 <div id="aq-joy-base" class="aq-joy-base"><div id="aq-joy-knob" class="aq-joy-knob"></div></div>
 <div class="aq-touch-btns">
-<button id="aq-touch-ult" class="aq-touch-btn aq-touch-ult" type="button">大招</button>
 <button id="aq-touch-dash" class="aq-touch-btn aq-touch-dash" type="button">闪避</button>
-<button id="aq-touch-atk" class="aq-touch-btn aq-touch-atk" type="button">攻击</button>
+<button id="aq-touch-ult" class="aq-touch-btn aq-touch-ult" type="button">大招</button>
 </div>
 </div>
 <section id="aq-start-overlay" class="aq-overlay">
 <div class="aq-card aq-select-card">
 <div class="aq-select-head">
-<div class="aq-badge">三职业动作肉鸽 / 自由构筑</div>
 <h1 class="aq-title">星音回廊</h1>
-<p class="aq-desc">选择角色登台，在闯关途中自由收集遗器与星音祝福，自行摸索不同遗器之间的隐藏联动。通关 10 关解锁 MyGO!!!!! 彩蛋站，并可继承构筑继续挑战困难 10 关与无尽星海。</p>
+<p class="aq-desc">选一位搭档踏上夜色舞台。角色会自动演奏迎击四周涌来的暗影，拾取星屑汲取力量，在倒计时与强敌之间坚持到终幕。</p>
 </div>
 <div id="aq-char-grid" class="aq-char-grid">
 <button class="aq-char-card is-selected" type="button" data-char="anon" style="--c-accent:#f6a4be;--c-rgb:246,164,190">
 <div class="aq-char-art"><img src="/img/play/chars/anon.webp" alt="千早爱音"></div>
 <div class="aq-char-body">
-<span class="aq-char-role">星光剑舞 / 近战弹反</span>
+<span class="aq-char-role">星光剑舞 / 自动宽弧斩与弹反</span>
 <h3>千早爱音</h3>
-<p>粉色吉他宽弧三连星光斩 + 强力弹反，第 3 斩发出穿透音符。大招「星海安可」全屏旋风反制弹幕。</p>
+<p>自动挥动粉色电吉他释放三连星光斩并弹反红刺，第 3 斩发出穿透音符。大招「星海安可」全屏旋风反制弹幕。</p>
 <div class="aq-char-stats"><span>生命 100</span><span>移速 均衡</span><span>弹反 强化</span></div>
 </div>
 </button>
 <button class="aq-char-card" type="button" data-char="mutsumi" style="--c-accent:#74d99f;--c-rgb:116,217,159">
 <div class="aq-char-art"><img src="/img/play/chars/mutsumi.webp" alt="若叶睦"></div>
 <div class="aq-char-body">
-<span class="aq-char-role">幽弦游侠 / 远程穿透</span>
+<span class="aq-char-role">幽弦游侠 / 自动穿透弦箭</span>
 <h3>若叶睦</h3>
-<p>高速穿透翡翠羽箭连射与三叉齐射，闪避留下爆炸幻影。大招「静默独奏」全场时停减速并齐射 12 弦。</p>
+<p>自动瞄准连射翡翠穿透羽箭与三叉齐射，闪避原地留下爆炸幻影。大招「静默独奏」全场时停减速并齐射 12 弦。</p>
 <div class="aq-char-stats"><span>生命 85</span><span>移速 极快</span><span>暴击 18%</span></div>
 </div>
 </button>
 <button class="aq-char-card" type="button" data-char="sakiko" style="--c-accent:#8ec5ff;--c-rgb:142,197,255">
 <div class="aq-char-art"><img src="/img/play/chars/sakiko.webp" alt="丰川祥子"></div>
 <div class="aq-char-body">
-<span class="aq-char-role">月光键师 / 法阵重击</span>
+<span class="aq-char-role">月光键师 / 自动落雷法阵</span>
 <h3>丰川祥子</h3>
-<p>召唤月光琴键法阵降下锯齿落雷音爆并震碎弹幕，自带月盾。大招「月下终章」降下 6 道月光天罚。</p>
+<p>自动在敌群脚下召唤月光琴键法阵降下落雷音爆并震碎红刺，自带月盾。大招「月下终章」降下 6 道月光天罚。</p>
 <div class="aq-char-stats"><span>生命 100+25盾</span><span>爆发 极高</span><span>范围 广域</span></div>
 </div>
 </button>
 </div>
 <div class="aq-start-actions">
-<button id="aq-start-btn" class="aq-btn aq-btn-primary aq-btn-lg" type="button">以千早爱音开始演出</button>
-<button id="aq-resume-btn" class="aq-btn aq-btn-ghost aq-btn-lg" type="button" hidden>继续已存困难进度</button>
+<button id="aq-start-btn" class="aq-btn aq-btn-primary aq-btn-lg" type="button">以千早爱音登台</button>
+<button id="aq-resume-btn" class="aq-btn aq-btn-ghost aq-btn-lg" type="button" hidden>继续已存进度</button>
 </div>
-<div class="aq-controls-strip"><span>敌方攻击：猩红菱形尖刺</span><span>我方攻击：音符 / 羽箭 / 月光法阵</span><span>满能量按 Q / E 释放大招</span></div>
+<div class="aq-controls-strip"><span>WASD / 摇杆 走位</span><span>自动锁敌攻击</span><span>Shift / 空格 / 右键 闪避</span><span>Q / E 释放大招</span></div>
 </div>
 </section>
-<section id="aq-boon-overlay" class="aq-overlay" hidden role="dialog" aria-modal="true" aria-label="选择遗器与祝福">
+<section id="aq-boon-overlay" class="aq-overlay" hidden role="dialog" aria-modal="true" aria-label="升级选择遗器或祝福">
 <div class="aq-card aq-boon-modal">
-<div class="aq-badge">遗器与星音祝福三选一</div>
-<h2 id="aq-boon-title" class="aq-title">庭院已明，汲取回响</h2>
-<p class="aq-desc">选择一件遗器装入右上角装备格，或叠加一项星音祝福（按 1 / 2 / 3 快选）</p>
+<div id="aq-boon-badge" class="aq-badge">星屑升级</div>
+<h2 id="aq-boon-title" class="aq-title">汲取一缕回响</h2>
+<p class="aq-desc">先点击选中一张卡片（或按 1 / 2 / 3），再点下方「确认选择」以防误触</p>
 <div id="aq-boon-grid" class="aq-boon-grid"></div>
+<div class="aq-boon-confirm-row">
+<button id="aq-boon-confirm" class="aq-btn aq-btn-primary aq-btn-lg" type="button" disabled>请先选择一项</button>
+</div>
 </div>
 </section>
 <section id="aq-milestone-overlay" class="aq-overlay" hidden role="dialog" aria-modal="true" aria-label="十关通关里程碑">
 <div class="aq-card aq-end-card">
-<div class="aq-badge">普通 10 关全通</div>
+<div class="aq-badge">第 10 关通关</div>
 <h2 class="aq-title">夜湖星幕已启</h2>
-<p class="aq-desc">你已打通十座夜色庭院，MyGO!!!!! 隐藏彩蛋站已为你开启。当前角色、遗器与祝福已自动保存，可先看彩蛋，或直接继承全部构筑踏入「困难 10 关」与「无尽星海」！</p>
+<p class="aq-desc">你已坚持通过十幕演出，隐藏彩蛋页已为你开启。当前角色、遗器与祝福已自动保存，可先看彩蛋，或继续踏入更严酷的深渊十幕与无尽星海。</p>
 <div class="aq-stats-row">
 <div class="aq-stat"><span class="aq-stat-k">当前得分</span><strong id="aq-mile-score" class="aq-stat-v">0</strong></div>
-<div class="aq-stat"><span class="aq-stat-k">构筑层数</span><strong id="aq-mile-boons" class="aq-stat-v">0</strong></div>
+<div class="aq-stat"><span class="aq-stat-k">当前等级</span><strong id="aq-mile-boons" class="aq-stat-v">LV 1</strong></div>
 </div>
 <div class="aq-milestone-actions">
 <a id="aq-mygo-link" class="aq-btn aq-btn-mygo" href="/mygo/" data-no-swup target="_blank" rel="noopener">前往 MyGO!!!!! 彩蛋站</a>
-<button id="aq-continue-hard-btn" class="aq-btn aq-btn-primary" type="button">继续挑战：困难 10 关（第 11 关）</button>
+<button id="aq-continue-hard-btn" class="aq-btn aq-btn-primary" type="button">继续挑战：困难第 11 关</button>
 <button id="aq-mile-rank-btn" class="aq-btn aq-btn-ghost" type="button">查看榜单</button>
 </div>
 </div>
@@ -156,7 +176,7 @@ date: 2026-12-16 00:05:00
 <button id="aq-open-rank-btn" class="aq-btn aq-btn-ghost" type="button">查看榜单</button>
 </div>
 <div id="aq-end-mygo-box" class="aq-anon-box" hidden>
-<p class="aq-anon-note">你已解锁 MyGO!!!!! 隐藏彩蛋站</p>
+<p class="aq-anon-note">隐藏彩蛋页已解锁</p>
 <a class="aq-anon-link" href="/mygo/" data-no-swup target="_blank" rel="noopener">前往 MyGO!!!!! 彩蛋站</a>
 </div>
 </div>
@@ -192,6 +212,6 @@ date: 2026-12-16 00:05:00
 </div>
 </section>
 </main>
-<script src="/js/play.js?v=8545e489" defer></script>
+<script src="/js/play.js?v=a91429a7" defer></script>
 </body>
 </html>

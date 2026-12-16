@@ -86,11 +86,12 @@ test('相册页是独立挂载的 React 页面', () => {
   assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
 })
 
-test('小游戏页是独立全屏三职业肉鸽页，包含选人、祝福与 /mygo/ 彩蛋链接', () => {
+test('小游戏页是独立全屏动作闯关页，包含自动攻击 UI、闪避球、确认祝福与 /mygo/ 彩蛋链接', () => {
   const html = read('public/play/index.html')
   assert.ok(!html.includes('body-wrap'), '小游戏页不应被套上主题外壳')
   assert.ok(!html.includes('&lt;div') && !html.includes('<pre><code>'), '小游戏页 HTML 被 Markdown 误转义为代码块')
-  for (const marker of ['id="game-canvas"', 'id="aq-char-grid"', 'id="aq-boon-overlay"', 'id="aq-ult-orb"', 'id="aq-relic-grid"', 'id="aq-milestone-overlay"', 'id="aq-rank-modal"', '/css/play.css', '/js/play.js', 'href="/mygo/" data-no-swup']) {
+  assert.ok(!html.includes('动作肉鸽'), '开始界面不应明写游戏类型标签')
+  for (const marker of ['id="game-canvas"', 'id="aq-char-grid"', 'id="aq-boon-overlay"', 'id="aq-boon-confirm"', 'id="aq-dash-orb"', 'id="aq-ult-orb"', 'id="aq-timer-pill"', 'id="aq-xp-fill"', 'id="aq-relic-grid"', 'id="aq-milestone-overlay"', 'id="aq-rank-modal"', '/css/play.css', '/js/play.js', 'href="/mygo/" data-no-swup']) {
     assert.ok(html.includes(marker), `小游戏页缺少 ${marker}`)
   }
 })
