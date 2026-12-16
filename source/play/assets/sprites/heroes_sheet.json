@@ -1,0 +1,721 @@
+{
+  "frames": {
+    "anon_idle_0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_run_0": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_run_1": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_run_2": {
+      "frame": {
+        "x": 1008,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_run_3": {
+      "frame": {
+        "x": 1344,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_attack_0": {
+      "frame": {
+        "x": 1680,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_attack_1": {
+      "frame": {
+        "x": 2016,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_attack_2": {
+      "frame": {
+        "x": 2352,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "anon_dash_0": {
+      "frame": {
+        "x": 2688,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_idle_0": {
+      "frame": {
+        "x": 0,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_run_0": {
+      "frame": {
+        "x": 336,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_run_1": {
+      "frame": {
+        "x": 672,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_run_2": {
+      "frame": {
+        "x": 1008,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_run_3": {
+      "frame": {
+        "x": 1344,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_attack_0": {
+      "frame": {
+        "x": 1680,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_attack_1": {
+      "frame": {
+        "x": 2016,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_attack_2": {
+      "frame": {
+        "x": 2352,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "mutsumi_dash_0": {
+      "frame": {
+        "x": 2688,
+        "y": 352,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_idle_0": {
+      "frame": {
+        "x": 0,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_run_0": {
+      "frame": {
+        "x": 336,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_run_1": {
+      "frame": {
+        "x": 672,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_run_2": {
+      "frame": {
+        "x": 1008,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_run_3": {
+      "frame": {
+        "x": 1344,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_attack_0": {
+      "frame": {
+        "x": 1680,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_attack_1": {
+      "frame": {
+        "x": 2016,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_attack_2": {
+      "frame": {
+        "x": 2352,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    },
+    "sakiko_dash_0": {
+      "frame": {
+        "x": 2688,
+        "y": 704,
+        "w": 336,
+        "h": 352
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 336,
+        "h": 352
+      },
+      "sourceSize": {
+        "w": 336,
+        "h": 352
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9716
+      }
+    }
+  },
+  "animations": {
+    "anon_idle": [
+      "anon_idle_0"
+    ],
+    "anon_run": [
+      "anon_run_0",
+      "anon_run_1",
+      "anon_run_2",
+      "anon_run_3"
+    ],
+    "anon_attack": [
+      "anon_attack_0",
+      "anon_attack_1",
+      "anon_attack_2"
+    ],
+    "anon_dash": [
+      "anon_dash_0"
+    ],
+    "mutsumi_idle": [
+      "mutsumi_idle_0"
+    ],
+    "mutsumi_run": [
+      "mutsumi_run_0",
+      "mutsumi_run_1",
+      "mutsumi_run_2",
+      "mutsumi_run_3"
+    ],
+    "mutsumi_attack": [
+      "mutsumi_attack_0",
+      "mutsumi_attack_1",
+      "mutsumi_attack_2"
+    ],
+    "mutsumi_dash": [
+      "mutsumi_dash_0"
+    ],
+    "sakiko_idle": [
+      "sakiko_idle_0"
+    ],
+    "sakiko_run": [
+      "sakiko_run_0",
+      "sakiko_run_1",
+      "sakiko_run_2",
+      "sakiko_run_3"
+    ],
+    "sakiko_attack": [
+      "sakiko_attack_0",
+      "sakiko_attack_1",
+      "sakiko_attack_2"
+    ],
+    "sakiko_dash": [
+      "sakiko_dash_0"
+    ]
+  },
+  "meta": {
+    "app": "Star Corridor Asset Pipeline",
+    "version": "1.1",
+    "image": "heroes_sheet.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3024,
+      "h": 1056
+    },
+    "scale": "1",
+    "cellSize": {
+      "w": 336,
+      "h": 352
+    },
+    "note": "27 transparent frames (3 heroes x 9 frames: idle, 4x run, 3x attack, dash), bottom-center aligned."
+  }
+}

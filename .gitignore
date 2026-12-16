@@ -12,3 +12,4 @@ _interview/
 .deploy_git/
 __pycache__/
 *.pyc
+HANDOFF.md

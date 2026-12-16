@@ -16,6 +16,7 @@ const pages = [
   'public/links/index.html',
   'public/album/index.html',
   'public/play/index.html',
+  'public/play-legacy/index.html',
   'public/search/index.html',
   'public/about/index.html',
   'public/archives/index.html',
@@ -86,14 +87,21 @@ test('相册页是独立挂载的 React 页面', () => {
   assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
 })
 
-test('小游戏页是独立全屏动作闯关页，包含自动攻击 UI、闪避球、确认祝福与 /mygo/ 彩蛋链接', () => {
+test('小游戏页是独立全屏 WebGL 动作闯关页，包含像素精灵图集、浮动摇杆、效果器商店、黑胶抽卡与演出门票战报', () => {
   const html = read('public/play/index.html')
   assert.ok(!html.includes('body-wrap'), '小游戏页不应被套上主题外壳')
   assert.ok(!html.includes('&lt;div') && !html.includes('<pre><code>'), '小游戏页 HTML 被 Markdown 误转义为代码块')
-  assert.ok(!html.includes('动作肉鸽'), '开始界面不应明写游戏类型标签')
-  for (const marker of ['id="game-canvas"', 'id="aq-char-grid"', 'id="aq-boon-overlay"', 'id="aq-boon-confirm"', 'id="aq-dash-orb"', 'id="aq-ult-orb"', 'id="aq-timer-pill"', 'id="aq-xp-fill"', 'id="aq-relic-grid"', 'id="aq-milestone-overlay"', 'id="aq-rank-modal"', '/css/play.css', '/js/play.js', 'href="/mygo/" data-no-swup']) {
-    assert.ok(html.includes(marker), `小游戏页缺少 ${marker}`)
+  for (const marker of ['id="sc-app"', 'id="sc-joy-zone"', 'id="sc-char-grid"', 'id="sc-draft-modal"', 'id="sc-shop-modal"', 'id="sc-pause-modal"', 'id="sc-btn-dash"', 'id="sc-btn-ult"', 'id="sc-countdown-box"', 'id="sc-milestone-modal"', 'id="sc-report-modal"', 'id="sc-rep-stamp"', 'id="sc-rep-dmg-bars"', 'id="sc-rank-modal"']) {
+    assert.ok(html.includes(marker), `WebGL 小游戏页缺少 ${marker}`)
   }
+  assert.ok(has('public/play/assets/sprites/heroes_sheet.json'), '缺少主角像素精灵图集 JSON')
+  assert.ok(has('public/play/assets/sprites/heroes_sheet.png'), '缺少主角像素精灵图 PNG')
+  assert.ok(has('public/play/assets/sprites/monsters_sheet.json'), '缺少怪物像素精灵图集 JSON')
+  assert.ok(has('public/play/assets/sprites/monsters_sheet.png'), '缺少怪物像素精灵图 PNG')
+
+  const legacyHtml = read('public/play-legacy/index.html')
+  assert.ok(!legacyHtml.includes('body-wrap'), '旧版备份小游戏页不应被套上主题外壳')
+  assert.ok(legacyHtml.includes('id="game-canvas"'), '旧版备份小游戏页缺少 Canvas 挂载点')
 })
 
 test('搜索索引已生成且结构有效', () => {

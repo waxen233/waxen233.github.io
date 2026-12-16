@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TARGETS = [
   '_config.butterfly.yml',
   'source/album/index.md',
-  'source/play/index.md',
+  'source/play-legacy/index.md',
   'source/player-demo/index.md'
 ]
 const ASSET_RE = /((?:\/css\/|\/js\/|\/widgets\/)[A-Za-z0-9._/-]+\.(?:css|js))\?v=([A-Za-z0-9_-]+)/g
