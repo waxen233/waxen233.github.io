@@ -87,17 +87,21 @@ test('相册页是独立挂载的 React 页面', () => {
   assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
 })
 
-test('小游戏页是独立全屏 WebGL 动作闯关页，包含像素精灵图集、浮动摇杆、效果器商店、黑胶抽卡与演出门票战报', () => {
+test('小游戏页是独立全屏 WebGL 动作闯关页，包含像素精灵图集、浮动摇杆、秘宝商铺、秘典抽卡与探索战报', () => {
   const html = read('public/play/index.html')
   assert.ok(!html.includes('body-wrap'), '小游戏页不应被套上主题外壳')
   assert.ok(!html.includes('&lt;div') && !html.includes('<pre><code>'), '小游戏页 HTML 被 Markdown 误转义为代码块')
-  for (const marker of ['id="sc-app"', 'id="sc-joy-zone"', 'id="sc-char-grid"', 'id="sc-draft-modal"', 'id="sc-shop-modal"', 'id="sc-pause-modal"', 'id="sc-btn-dash"', 'id="sc-btn-ult"', 'id="sc-countdown-box"', 'id="sc-milestone-modal"', 'id="sc-report-modal"', 'id="sc-rep-stamp"', 'id="sc-rep-dmg-bars"', 'id="sc-rank-modal"']) {
+  for (const marker of ['id="sc-app"', 'id="sc-joy-zone"', 'id="sc-hero-strip"', 'id="sc-stage-strip"', 'id="sc-draft-modal"', 'id="sc-shop-modal"', 'id="sc-pause-modal"', 'id="sc-btn-dash"', 'id="sc-btn-ult"', 'id="sc-countdown-box"', 'id="sc-milestone-modal"', 'id="sc-report-modal"', 'id="sc-rep-stamp"', 'id="sc-rep-dmg-bars"', 'id="sc-rank-modal"']) {
     assert.ok(html.includes(marker), `WebGL 小游戏页缺少 ${marker}`)
   }
   assert.ok(has('public/play/assets/sprites/heroes_sheet.json'), '缺少主角像素精灵图集 JSON')
   assert.ok(has('public/play/assets/sprites/heroes_sheet.png'), '缺少主角像素精灵图 PNG')
   assert.ok(has('public/play/assets/sprites/monsters_sheet.json'), '缺少怪物像素精灵图集 JSON')
   assert.ok(has('public/play/assets/sprites/monsters_sheet.png'), '缺少怪物像素精灵图 PNG')
+  assert.ok(has('public/play/assets/sprites/otherworld_monsters_sheet.json'), '缺少异次元怪物图集 JSON')
+  assert.ok(has('public/play/assets/sprites/boss_pale_eclipse_sheet.json'), '缺少苍白日蚀裁决者首领图集 JSON')
+  assert.ok(has('public/play/assets/posters/heroes/anon.png'), '缺少角色 2D 海报')
+  assert.ok(has('public/play/assets/posters/stages/stage_01_starlight_corridor.jpg'), '缺少章节 16:9 海报')
 
   const legacyHtml = read('public/play-legacy/index.html')
   assert.ok(!legacyHtml.includes('body-wrap'), '旧版备份小游戏页不应被套上主题外壳')
