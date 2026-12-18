@@ -1109,6 +1109,7 @@ inject:
     - '<link rel="dns-prefetch" href="//busuanzi.ibruce.info">'
     - '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">'
     - '<link rel="stylesheet" href="/css/scroll-expand.css?v=c55ae6ff">'
+    - '<link rel="stylesheet" href="/css/star-corridor-nav.css?v=5c224e20">'
     - '<link rel="stylesheet" href="/css/author-motto.css?v=c173a70f">'
     - '<link rel="stylesheet" href="/css/moments.css?v=0f26e8ce">'
     - '<link rel="stylesheet" href="/css/links.css?v=2c75c77b">'

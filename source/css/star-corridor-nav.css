@@ -1,0 +1,248 @@
+/* ==========================================================================
+   《星音回廊》顶栏主入口 · 流光星门按钮
+   仅作用于指向 /play/ 的导航项：青蓝→粉紫细渐变描边、深空玻璃底、
+   PLAY 小徽章、悬停上浮与星芒扫光。其余导航保持原样。
+   ========================================================================== */
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 9px 6px 11px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #ffffff !important;
+  font-size: 0.8em;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.55), 0 1px 2px rgba(2, 6, 23, 0.6);
+  background:
+    linear-gradient(105deg, rgba(7, 18, 39, 0.92) 0%, rgba(20, 18, 52, 0.92) 55%, rgba(44, 18, 54, 0.92) 100%) padding-box,
+    linear-gradient(105deg, #5ee7ff 0%, #7f9cff 44%, #ff86c8 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 16px rgba(96, 165, 250, 0.32),
+    0 5px 16px rgba(168, 85, 247, 0.2);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    filter 0.24s ease;
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"] > i {
+  position: relative;
+  z-index: 2;
+  order: 1;
+  width: auto;
+  margin: 0;
+  color: #7ce7ff;
+  font-size: 0.94em;
+  text-shadow: 0 0 9px rgba(125, 211, 252, 0.8);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"] > span {
+  position: relative;
+  z-index: 2;
+  order: 2;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* PLAY 徽章：用伪元素追加在文字后，不改变主题菜单配置与跳转脚本 */
+#nav .menus_items .menus_item > a.site-page[href="/play/"]::before {
+  content: "PLAY";
+  position: relative;
+  z-index: 2;
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: #081226;
+  font-family: var(--font-round, "Zen Maru Gothic", sans-serif);
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-shadow: none;
+  background: linear-gradient(100deg, #6ee7ff 0%, #a5b4fc 48%, #ff8cc6 100%);
+  box-shadow: 0 0 9px rgba(125, 211, 252, 0.38);
+  transition: box-shadow 0.24s ease;
+}
+
+/* 悬停扫过的星芒高光（覆盖主题普通菜单的底部下划线） */
+#nav .menus_items .menus_item > a.site-page[href="/play/"]::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: auto;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: 36%;
+  height: 140%;
+  border-radius: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: skewX(-24deg) translateX(-180%);
+  transition: none;
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:hover {
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  filter: saturate(1.12) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 22px rgba(96, 165, 250, 0.5),
+    0 8px 22px rgba(236, 72, 153, 0.28);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:hover > i {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:hover::before {
+  box-shadow: 0 0 12px rgba(255, 140, 198, 0.62);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:hover::after {
+  animation: sc-nav-glint 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:active {
+  transform: translateY(0) scale(0.98);
+}
+
+#nav .menus_items .menus_item > a.site-page[href="/play/"]:focus-visible {
+  outline: 2px solid #9be9ff;
+  outline-offset: 3px;
+}
+
+@keyframes sc-nav-glint {
+  0% {
+    opacity: 0;
+    transform: skewX(-24deg) translateX(-180%);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: skewX(-24deg) translateX(480%);
+  }
+}
+
+/* 手机侧滑菜单里的同一入口做成全宽星门底卡，和顶栏胶囊呼应 */
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #ffffff !important;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.45), 0 1px 2px rgba(2, 6, 23, 0.55);
+  background:
+    linear-gradient(105deg, rgba(7, 18, 39, 0.94) 0%, rgba(20, 18, 52, 0.94) 55%, rgba(44, 18, 54, 0.94) 100%) padding-box,
+    linear-gradient(105deg, #5ee7ff 0%, #7f9cff 44%, #ff86c8 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 0 16px rgba(96, 165, 250, 0.28),
+    0 4px 12px rgba(168, 85, 247, 0.18);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    filter 0.24s ease;
+}
+
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"] > i:first-child {
+  width: 15%;
+  color: #7ce7ff;
+  text-shadow: 0 0 9px rgba(125, 211, 252, 0.8);
+}
+
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"] > span {
+  color: inherit;
+}
+
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]::after {
+  content: "PLAY";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  margin-left: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: #081226;
+  font-family: var(--font-round, "Zen Maru Gothic", sans-serif);
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-shadow: none;
+  background: linear-gradient(100deg, #6ee7ff 0%, #a5b4fc 48%, #ff8cc6 100%);
+  box-shadow: 0 0 9px rgba(125, 211, 252, 0.38);
+}
+
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]:hover,
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]:focus-visible {
+  color: #ffffff !important;
+  background:
+    linear-gradient(105deg, rgba(7, 18, 39, 0.94) 0%, rgba(20, 18, 52, 0.94) 55%, rgba(44, 18, 54, 0.94) 100%) padding-box,
+    linear-gradient(105deg, #5ee7ff 0%, #7f9cff 44%, #ff86c8 100%) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 20px rgba(96, 165, 250, 0.45),
+    0 6px 16px rgba(236, 72, 153, 0.25);
+  transform: translateY(-1px);
+  filter: saturate(1.12) brightness(1.06);
+}
+
+#sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]:focus-visible {
+  outline: 2px solid #7ce7ff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nav .menus_items .menus_item > a.site-page[href="/play/"],
+  #nav .menus_items .menus_item > a.site-page[href="/play/"] > i {
+    transition: none;
+  }
+
+  #nav .menus_items .menus_item > a.site-page[href="/play/"]:hover {
+    transform: none;
+  }
+
+  #nav .menus_items .menus_item > a.site-page[href="/play/"]:hover > i {
+    transform: none;
+  }
+
+  #nav .menus_items .menus_item > a.site-page[href="/play/"]:hover::after {
+    animation: none;
+  }
+
+  #sidebar #sidebar-menus .menus_items a.site-page[href="/play/"] {
+    transition: none;
+  }
+
+  #sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]:hover,
+  #sidebar #sidebar-menus .menus_items a.site-page[href="/play/"]:focus-visible {
+    transform: none;
+  }
+}
