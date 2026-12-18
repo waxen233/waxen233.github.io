@@ -30,7 +30,7 @@ menu:
     相册: https://waxen233.top/album/ || fas fa-images
     游戏库: https://halo.waxen233.top/steamview || fab fa-steam
   音乐: https://halo.waxen233.top/music || fas fa-music
-  小游戏: /play/ || fas fa-gamepad
+  星音回廊: /play/ || fas fa-gamepad
   友链: /links/ || fas fa-link
   搜索: /search/ || fas fa-search
   关于: /about/ || fas fa-user
@@ -1139,6 +1139,7 @@ inject:
     - '<script src="/widgets/widgets.js?v=94feaf01"></script>'
     - '<script src="/js/nav-mobile-menu.js?v=270aad0b"></script>'
     - '<script src="/js/nav-darkmode.js?v=bac7b84b"></script>'
+    - '<script src="/js/star-corridor-portal.js?v=41d60c0f" defer></script>'
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:
