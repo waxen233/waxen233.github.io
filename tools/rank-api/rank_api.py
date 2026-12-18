@@ -111,6 +111,32 @@ def clean_score(value, config: Config | None = None) -> int | None:
     return score
 
 
+def clean_extra(payload: dict) -> dict:
+    extra: dict = {}
+    stage = payload.get("stage")
+    if not isinstance(stage, bool):
+        try:
+            st = int(stage)
+            if 1 <= st <= 999:
+                extra["stage"] = st
+        except (TypeError, ValueError):
+            pass
+    char_id = payload.get("char")
+    if isinstance(char_id, str):
+        cid = re.sub(r"[^A-Za-z0-9_\-]", "", char_id.strip())[:24]
+        if cid:
+            extra["char"] = cid
+    char_name = payload.get("charName")
+    if isinstance(char_name, str):
+        cn = re.sub(r"\s+", " ", char_name).strip()[:16]
+        if cn and re.match(r"^[\u4e00-\u9fa5A-Za-z0-9 _\-!]+$", cn):
+            extra["charName"] = cn
+    mode = payload.get("mode")
+    if isinstance(mode, str) and mode in ("normal", "hard", "endless"):
+        extra["mode"] = mode
+    return extra
+
+
 def route(path: str, prefix: str = "") -> str:
     """Return the logical route, tolerating any proxy prefix."""
     normalized = "/" + path.strip("/")
@@ -176,9 +202,16 @@ class RankStore:
         with self._lock:
             return len(self._read_unlocked())
 
-    def upsert(self, name: str, score: int, at: str | None = None) -> tuple[int, int]:
+    def upsert(
+        self,
+        name: str,
+        score: int,
+        at: str | None = None,
+        extra: dict | None = None,
+    ) -> tuple[int, int]:
         stamp = at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         key = name.lower()
+        clean_meta = {k: v for k, v in (extra or {}).items() if k not in ("name", "score", "at")}
         with self._lock:
             rows = self._read_unlocked()
             found = next((r for r in rows if str(r.get("name", "")).lower() == key), None)
@@ -186,9 +219,13 @@ class RankStore:
                 if score > int(found.get("score", 0)):
                     found["score"] = score
                     found["at"] = stamp
+                    for k, v in clean_meta.items():
+                        found[k] = v
                 best = int(found.get("score", score))
             else:
-                rows.append({"name": name, "score": score, "at": stamp})
+                entry = {"name": name, "score": score, "at": stamp}
+                entry.update(clean_meta)
+                rows.append(entry)
                 best = score
             rows.sort(key=lambda r: (-int(r.get("score", 0)), r.get("at", "")))
             rows = rows[: self.keep]
@@ -345,7 +382,8 @@ def make_handler(config: Config, store: RankStore, limiter: RateLimiter) -> type
                 self._send({"ok": False, "error": "bad_score"}, 400)
                 return
 
-            best, rank = store.upsert(name, score)
+            extra = clean_extra(payload)
+            best, rank = store.upsert(name, score, extra=extra)
             self._send({"ok": True, "best": best, "rank": rank})
 
         def log_message(self, fmt, *args) -> None:

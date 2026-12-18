@@ -77,6 +77,21 @@ class RankApiUnitTests(unittest.TestCase):
         rows = store.list_rows()
         self.assertEqual([r["name"] for r in rows], ["Dave", "Carol", "Bob"])
 
+    def test_store_upsert_persists_optional_game_metadata(self):
+        store = rank_api.RankStore(self.board, keep=5)
+        extra = rank_api.clean_extra({
+            "stage": 15,
+            "char": "anon",
+            "charName": "千早爱音",
+            "mode": "normal",
+        })
+        self.assertEqual(store.upsert("Waxen", 12800, extra=extra), (12800, 1))
+        row = store.list_rows()[0]
+        self.assertEqual(row["stage"], 15)
+        self.assertEqual(row["char"], "anon")
+        self.assertEqual(row["charName"], "千早爱音")
+        self.assertEqual(row["mode"], "normal")
+
     def test_rate_limiter_minute_hour_and_pruning(self):
         limiter = rank_api.RateLimiter(per_minute=2, per_hour=3, max_keys=2)
         self.assertIsNone(limiter.check("1.1.1.1", now=1000.0))
