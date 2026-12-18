@@ -28,7 +28,7 @@
 
   function isHome() {
     var p = location.pathname
-    return p === '/' || /\/index\.html$/.test(p)
+    return /^\/(?:index\.html|page\/\d+(?:\/(?:index\.html)?)?)?$/.test(p)
   }
 
   function clamp(v, a, b) {
