@@ -38,7 +38,6 @@ class RankApiUnitTests(unittest.TestCase):
             "RANK_BOARD": self.board,
             "RANK_ORIGINS": "https://waxen233.top",
             "RANK_MIN_SCORE": "128",
-            "RANK_MAX_SCORE": "1000000",
             "RANK_KEEP": "3",
             "RANK_PER_MINUTE": "2",
             "RANK_PER_HOUR": "5",
@@ -59,7 +58,10 @@ class RankApiUnitTests(unittest.TestCase):
         self.assertIsNone(rank_api.clean_score(True, self.cfg))
         self.assertIsNone(rank_api.clean_score(128.5, self.cfg))
         self.assertIsNone(rank_api.clean_score(64, self.cfg))
-        self.assertIsNone(rank_api.clean_score(1000001, self.cfg))
+        # 不设最高分上限：合法的大整数成绩必须原样通过
+        self.assertEqual(rank_api.clean_score(1000001, self.cfg), 1000001)
+        self.assertEqual(rank_api.clean_score(223372036854775807, self.cfg), 223372036854775807)
+        self.assertIsNone(rank_api.clean_score(float("inf"), self.cfg))
 
     def test_route_tolerates_proxy_prefix(self):
         self.assertEqual(rank_api.route("/top", "/rank-api"), "/top")

@@ -30,7 +30,6 @@ DEFAULTS = {
     "RANK_BOARD": os.path.join(os.path.dirname(os.path.abspath(__file__)), "board.json"),
     "RANK_ORIGINS": "http://localhost:8080",
     "RANK_MIN_SCORE": "128",
-    "RANK_MAX_SCORE": "10000000",
     "RANK_NAME_MAX": "12",
     "RANK_NAME_EXTRA": "",
     "RANK_KEEP": "100",
@@ -51,7 +50,6 @@ class Config:
     board_path: str
     origins: tuple[str, ...]
     min_score: int
-    max_score: int
     name_max: int
     name_re: re.Pattern[str]
     keep: int
@@ -74,7 +72,6 @@ class Config:
             board_path=get("RANK_BOARD"),
             origins=origins,
             min_score=int(get("RANK_MIN_SCORE")),
-            max_score=int(get("RANK_MAX_SCORE")),
             name_max=int(get("RANK_NAME_MAX")),
             name_re=re.compile(r"^[\u4e00-\u9fa5A-Za-z0-9 _\-" + extra + r"]+$"),
             keep=int(get("RANK_KEEP")),
@@ -102,11 +99,12 @@ def clean_score(value, config: Config | None = None) -> int | None:
         return None
     try:
         score = int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     if isinstance(value, float) and score != value:
         return None
-    if score < cfg.min_score or score > cfg.max_score:
+    # 只校验最低有效分；分数没有上限，真正的冲榜实力不应被任意阈值拦截。
+    if score < cfg.min_score:
         return None
     return score
 

@@ -74,7 +74,6 @@ WantedBy=multi-user.target
 | `RANK_BOARD` | 脚本同目录 `board.json` | 数据文件 |
 | `RANK_ORIGINS` | `http://localhost:8080` | CORS 白名单，逗号分隔，`*` 表示不限制 |
 | `RANK_MIN_SCORE` | `128` | 最低收录分 |
-| `RANK_MAX_SCORE` | `10000000` | 最高分上限，挡明显伪造 |
 | `RANK_NAME_MAX` | `12` | 昵称长度上限 |
 | `RANK_NAME_EXTRA` | 空 | 昵称里额外允许的字符，比如 `·` |
 | `RANK_KEEP` | `100` | 榜最多留多少条 |
