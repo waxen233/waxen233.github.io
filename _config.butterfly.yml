@@ -1140,7 +1140,7 @@ inject:
     - '<script src="/widgets/widgets.js?v=94feaf01"></script>'
     - '<script src="/js/nav-mobile-menu.js?v=270aad0b"></script>'
     - '<script src="/js/nav-darkmode.js?v=bac7b84b"></script>'
-    - '<script src="/js/star-corridor-portal.js?v=6c9a9b96" defer></script>'
+    - '<script src="/js/star-corridor-portal.js?v=41d60c0f" defer></script>'
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:

@@ -87,15 +87,14 @@ test('相册页是独立挂载的 React 页面', () => {
   assert.ok(!html.includes('body-wrap'), '相册页不应被套上主题外壳')
 })
 
-test('星音回廊入口指向 itch.io 正式发行页，/play/ 提供轻量跳转兜底且保留旧版备份', () => {
+test('星音回廊入口已解耦至独立子域名，/play/ 提供轻量跳转兜底且保留旧版备份', () => {
   const html = read('public/play/index.html')
   assert.ok(!html.includes('body-wrap'), '/play/ 跳转页不应被套上主题外壳')
-  assert.ok(html.includes('https://waxen233.itch.io/star-sound-corridor'), '/play/ 跳转页应指向 itch.io 发行页')
+  assert.ok(html.includes('https://starcorridor.waxen233.top/'), '/play/ 跳转页应指向独立子域名')
   assert.ok(!has('public/play/assets/sprites/heroes_sheet.png'), '博客内不应再残留重体积游戏图集')
 
   const portalJs = read('public/js/star-corridor-portal.js')
-  assert.ok(portalJs.includes('https://waxen233.itch.io/star-sound-corridor'), '过场跳转脚本应指向 itch.io 发行页')
-  assert.ok(!portalJs.includes('starcorridor.waxen233.top'), '过场跳转脚本不应再指向旧 Cloudflare 站点')
+  assert.ok(portalJs.includes('https://starcorridor.waxen233.top/'), '过场跳转脚本应指向独立子域名')
 
   const legacyHtml = read('public/play-legacy/index.html')
   assert.ok(!legacyHtml.includes('body-wrap'), '旧版备份小游戏页不应被套上主题外壳')
