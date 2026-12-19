@@ -1,11 +1,11 @@
 /**
  * 《星音回廊》博客顶栏跳转确认弹窗与 0.35s 暗幕过场
- * 独立部署至 Cloudflare Pages / Vercel 后，仅需替换下方 STAR_CORRIDOR_URL 即可。
+ * 正式发行页托管在 itch.io；如后续更换发行地址，仅需替换下方 STAR_CORRIDOR_URL 即可。
  */
 (function () {
   'use strict'
 
-  const STAR_CORRIDOR_URL = window.STAR_CORRIDOR_URL || 'https://starcorridor.waxen233.top/'
+  const STAR_CORRIDOR_URL = window.STAR_CORRIDOR_URL || 'https://waxen233.itch.io/star-sound-corridor'
 
   let modalEl = null
   let curtainEl = null
@@ -132,7 +132,7 @@
         <div class="sc-portal-box">
           <span class="sc-portal-kicker">STAR SOUND CORRIDOR</span>
           <h3 class="sc-portal-title">即将离开博客，踏入《星音回廊》异界星域？</h3>
-          <p class="sc-portal-sub">全屏 WebGL 动作肉鸽体验，支持桌面端与手机横屏游玩。</p>
+          <p class="sc-portal-sub">将前往 itch.io 游玩，支持桌面端与手机横屏体验。</p>
           <div class="sc-portal-btns">
             <button type="button" class="sc-portal-btn sc-portal-btn-stay" data-sc-stay>留在博客</button>
             <button type="button" class="sc-portal-btn sc-portal-btn-go" data-sc-go>踏入星域</button>
