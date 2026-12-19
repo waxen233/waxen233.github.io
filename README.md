@@ -30,7 +30,7 @@
 - 文章评论（Twikoo）、心愿墙（Halo）、留言板、访问统计（GoatCounter）
 - 深浅色主题，RSS 与站点地图
 - 相册页：React 无限封面流，独立全屏页面
-- 小游戏页 `/play/`：棋盘、计分与键位全在本地跑
+- 游戏入口 `/play/`：直达《星音回廊》异次元 WebGL 动作肉鸽（Cloudflare Pages 独立站，博客保留过场与跳转兜底）
 - 千早爱音介绍页 `/anon/`：独立静态页，不套主题外壳
 - 游戏库：Steam 时长与封面，数据来自 Steam Web API，由 Halo 插件渲染
 - 导航「发现」下聚合瞬间、留言板、心愿墙、音乐、相册、游戏库
@@ -50,7 +50,7 @@
 | 服务端 | Halo 2.27.4、Twikoo 2.0.20、GoatCounter、SillyTavern |
 | 游戏数据 | Steam Web API，配合 Halo 的 Steam 游戏管理插件 |
 | 后台接口 | Halo MCP Server 1.3.1，编辑器和脚本能直接读写内容 |
-| 构建检查 | node:test，10 项构建产物冒烟 |
+| 构建检查 | node:test，23 项构建产物冒烟与单元测试；Python 排行榜服务另跑 unittest |
 | 持续集成 | GitHub Actions，推送到 main 触发，另有 30 分钟定时 |
 
 ## 环境要求
@@ -104,7 +104,8 @@ npx hexo server
 │   ├── links/               # 友链页与 data.json
 │   ├── album/               # React 相册入口
 │   ├── anon/                # 千早爱音独立页，skip_render 不套主题
-│   ├── play/                # 小游戏页
+│   ├── play/                # 《星音回廊》轻量跳转入口
+│   ├── play-legacy/         # 旧版小游戏备份
 │   ├── widgets/             # React 组件产物
 │   ├── sw.js                # Service Worker
 │   └── about|privacy|...    # 独立页面
@@ -115,7 +116,7 @@ npx hexo server
 
 ## 自定义脚本
 
-`source/js` 下共二十个文件，除 `swup.umd.js`、`swup-preload.umd.js`、`minisearch.umd.js` 三个第三方运行时外，都是原生实现，无打包与框架依赖。
+`source/js` 下除 `swup.umd.js`、`swup-preload.umd.js`、`minisearch.umd.js` 三个第三方运行时外，都是原生实现，无打包与框架依赖。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -130,17 +131,20 @@ npx hexo server
 | `card-tags.js` | 文章卡片右下角标签 |
 | `about-tech.js` | 关于页技术栈折叠面板 |
 | `author-motto.js` | 作者卡「自己的发言」打字机 |
+| `halo-waxen-playlists.js` | 在 Halo 音乐页挂载只读的访客歌单 |
 | `moments.js` | Halo 瞬间页渲染 |
 | `links.js` | 友链展示与友链申请表单 |
 | `album-window.js` | 相册入口整页跳转 |
-| `play.js` | 小游戏页的棋盘、计分与按键 |
+| `star-corridor-portal.js` | 顶栏「星音回廊」确认弹窗、过场动画与跳转正式站 |
+| `play.js` | 旧版小游戏备份的棋盘、计分与按键 |
+| `stats-watchdog.js` | 访客统计兜底：不蒜子超时后切换 GoatCounter |
 | `search.js` | 站内搜索 |
 | `pwa.js` | 注册 Service Worker |
 | `swup.umd.js` | swup 运行时 |
 | `swup-preload.umd.js` | swup 预加载运行时 |
 | `minisearch.umd.js` | MiniSearch 运行时 |
 
-样式集中在 `source/css/scroll-expand.css`，按页面区块分段组织。
+基础动效集中在 `source/css/scroll-expand.css`，其他页面与部件各自独立在 `source/css/` 下维护。
 
 ## 内嵌 React 组件
 
@@ -197,11 +201,11 @@ const registry = { album: Album, demo: Demo, hello: Hello }
 
 ### 排行榜服务（`tools/rank-api/`）
 
-小游戏页面底部有一个 2048 排行榜。后端不是 Halo 插件，而是 `tools/rank-api/` 里那个可复用的小服务：Python 标准库、单文件、不用数据库，数据是一张 `board.json`。
+《星音回廊》的星音排行榜和旧版小游戏的 2048 榜共用这套服务。后端不是 Halo 插件，而是 `tools/rank-api/` 里那个可复用的小服务：Python 标准库、单文件、不用数据库，数据是一张 `board.json`。
 
 它被抽成了独立零件，换任何静态站都能用：配置全走环境变量，带 Dockerfile、compose 示例和接口文档，见 [`tools/rank-api/README.md`](tools/rank-api/README.md)。
 
-- 默认规则：128 分起收、昵称 12 字以内、同名留最高、同一 IP 每分钟 3 次与每小时 20 次、只保留前 100 条。
+- 默认规则：128 分起收（不设最高分上限）、昵称 12 字以内、同名留最高、同一 IP 每分钟 3 次与每小时 20 次、只保留前 100 条。
 - 本站部署：`tools/rank-api-bootstrap.sh` 一条命令装 systemd 服务，并在 Caddy 里加 `/rank-api/*` 反向代理到 `127.0.0.1:8788`。
 - 接口：`GET /top?page=1&size=10`、`POST /score`（带不带 `/rank-api` 前缀都认）。
 
@@ -226,7 +230,7 @@ npx hexo generate
 npm test
 ```
 
-覆盖关键页面是否存在、挂载点与脚本是否注入、瞬间/友链 JSON 结构，以及第一方脚本的语法。目前十项，GitHub Actions 在 `hexo generate` 后执行，失败会阻止部署。
+覆盖关键页面是否存在、挂载点与脚本是否注入、瞬间/友链 JSON 结构、静态资源版本哈希、游戏入口链接，以及第一方脚本的语法。目前 23 项，GitHub Actions 在 `hexo generate` 后执行，失败会阻止部署。
 
 ## 许可
 
