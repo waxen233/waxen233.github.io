@@ -17,6 +17,7 @@ const pages = [
   'public/album/index.html',
   'public/play/index.html',
   'public/play-legacy/index.html',
+  'public/2048/index.html',
   'public/search/index.html',
   'public/about/index.html',
   'public/archives/index.html',
@@ -99,6 +100,39 @@ test('星音回廊入口已解耦至独立子域名，/play/ 提供轻量跳转�
   const legacyHtml = read('public/play-legacy/index.html')
   assert.ok(!legacyHtml.includes('body-wrap'), '旧版备份小游戏页不应被套上主题外壳')
   assert.ok(legacyHtml.includes('id="game-canvas"'), '旧版备份小游戏页缺少 Canvas 挂载点')
+})
+
+test('小游戏导航指向新版 2048 页面，独立资源已生成且不影响星音回廊入口', () => {
+  const home = read('public/index.html')
+  assert.ok(home.includes('href="/2048/"'), '导航栏缺少小游戏入口 /2048/')
+  assert.ok(home.includes('<span> 小游戏</span>'), '导航栏缺少小游戏文案')
+  assert.ok(home.includes('href="/play/"'), '导航栏不应移除星音回廊入口')
+
+  const html = read('public/2048/index.html')
+  for (const marker of [
+    'id="play-2048"',
+    'id="p-board"',
+    'id="p-score"',
+    '/css/minigame-2048.css',
+    '/js/minigame-2048.js'
+  ]) {
+    assert.ok(html.includes(marker), `2048 页缺少 ${marker}`)
+  }
+  assert.ok(has('public/css/minigame-2048.css'), '新版 2048 样式未生成')
+  assert.ok(has('public/js/minigame-2048.js'), '新版 2048 脚本未生成')
+  assert.ok(has('public/img/play/unlock/2048.jpg'), '2048 解锁回忆图缺失')
+})
+
+test('2048 通关后解锁的彩蛋入口指向 MyGO 站而不是旧爱音站', () => {
+  const js = read('public/js/minigame-2048.js')
+  assert.ok(js.includes("link: '/mygo/'"), '2048 顶格解锁链接应指向 /mygo/')
+  assert.ok(!js.includes("link: '/anon/'"), '2048 不应再解锁旧 /anon/ 链接')
+  const html = read('public/2048/index.html')
+  assert.ok(html.includes('id="p-toast-link"'), '2048 缺少解锁 toast 链接')
+  assert.ok(html.includes('id="p-modal-link"'), '2048 缺少解锁回忆弹窗链接')
+  assert.equal((html.match(/href="\/mygo\/"/g) || []).length >= 2, true, '两个彩蛋入口都应指向 /mygo/')
+  assert.ok(!html.includes('href="/anon/"'), '2048 页不应残留旧 /anon/ 链接')
+  assert.ok(html.includes('前往 MyGO!!!!! 彩蛋站'), '彩蛋入口文案应更新为 MyGO')
 })
 
 test('搜索索引已生成且结构有效', () => {

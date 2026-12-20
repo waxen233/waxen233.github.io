@@ -2,7 +2,7 @@
 (function () {
   'use strict'
   function mark() {
-    document.querySelectorAll('a[href*="/album/"], a[href*="/play/"], a[href*="/mygo/"]').forEach(function (a) {
+    document.querySelectorAll('a[href*="/album/"], a[href*="/play/"], a[href*="/2048/"], a[href*="/mygo/"]').forEach(function (a) {
       a.setAttribute('data-no-swup', '')
       a.target = '_self'
     })

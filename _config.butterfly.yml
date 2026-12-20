@@ -30,6 +30,7 @@ menu:
     相册: https://waxen233.top/album/ || fas fa-images
     游戏库: https://halo.waxen233.top/steamview || fab fa-steam
   音乐: https://halo.waxen233.top/music || fas fa-music
+  小游戏: /2048/ || fas fa-dice
   星音回廊: /play/ || fas fa-gamepad
   友链: /links/ || fas fa-link
   搜索: /search/ || fas fa-search
@@ -1136,7 +1137,7 @@ inject:
     - '<script src="/js/links.js?v=18bccdd7" defer></script>'
     - '<script src="/js/swup-init.js?v=18ca20ad" defer></script>'
     - '<script src="/js/player.js?v=5d55ccf6" defer></script>'
-    - '<script src="/js/album-window.js?v=3666fa7b" defer></script>'
+    - '<script src="/js/album-window.js?v=ab579412" defer></script>'
     - '<script src="/widgets/widgets.js?v=94feaf01"></script>'
     - '<script src="/js/nav-mobile-menu.js?v=270aad0b"></script>'
     - '<script src="/js/nav-darkmode.js?v=bac7b84b"></script>'

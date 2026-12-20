@@ -17,6 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TARGETS = [
   '_config.butterfly.yml',
   'source/album/index.md',
+  'source/2048/index.md',
   'source/play-legacy/index.md',
   'source/player-demo/index.md'
 ]
