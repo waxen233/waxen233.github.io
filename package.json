@@ -37,6 +37,6 @@
     "hexo-theme-landscape": "^1.0.0"
   },
   "devDependencies": {
-    "minisearch": "^7.2.0"
+    "minisearch": "^7.3.0"
   }
 }
